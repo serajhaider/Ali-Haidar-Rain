@@ -2,15 +2,11 @@ import React, { useState, useEffect } from 'react';
 import {
   Calendar as CalendarIcon,
   Clock,
-  User,
-  Mail,
-  Phone,
   FileText,
   AlertCircle,
   CheckCircle2,
   ShieldCheck,
   Send,
-  Info,
 } from 'lucide-react';
 import { DOCTOR_INFO, TIME_SLOTS } from '../lib/constants';
 import { AppointmentInput } from '../types';
@@ -118,24 +114,17 @@ export const AppointmentPage: React.FC = () => {
   };
 
   return (
-    <main style={{ paddingBottom: '5rem' }}>
+    <main>
       {/* Header Banner */}
-      <section
-        style={{
-          background: 'linear-gradient(180deg, #f0f7ff 0%, #ffffff 100%)',
-          paddingTop: '3.5rem',
-          paddingBottom: '3.5rem',
-          borderBottom: '1px solid var(--navy-200)',
-        }}
-      >
+      <section className="page-hero">
         <div className="container">
-          <div style={{ maxWidth: '750px' }}>
+          <div className="page-hero-copy">
             <div className="section-subtitle">
               <CalendarIcon size={16} />
               Appointment Enquiry
             </div>
             <h1 style={{ marginBottom: '1rem' }}>Request a Clinical Consultation</h1>
-            <p style={{ fontSize: '1.15rem', color: 'var(--navy-600)', lineHeight: 1.7 }}>
+            <p className="page-hero-lead">
               Submit an online enquiry for non-urgent clinical consultations with Dr. Ali Haidar Rain, MBBS. Our clinic desk will review and confirm availability.
             </p>
           </div>
@@ -145,58 +134,19 @@ export const AppointmentPage: React.FC = () => {
       {/* Main Form & Information Section */}
       <section className="section section-white" style={{ paddingTop: '2.5rem' }}>
         <div className="container">
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-              gap: '3.5rem',
-              alignItems: 'start',
-            }}
-          >
+          <div className="appointment-layout">
             {/* Left Column: The Form */}
             <div>
               {submitted ? (
-                <div
-                  className="card"
-                  style={{
-                    backgroundColor: 'var(--accent-50)',
-                    borderColor: 'var(--accent-200)',
-                    padding: '3rem 2rem',
-                    textAlign: 'center',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '64px',
-                      height: '64px',
-                      borderRadius: '50%',
-                      backgroundColor: 'var(--accent-500)',
-                      color: 'var(--surface-white)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      margin: '0 auto 1.5rem auto',
-                    }}
-                  >
+                <div className="card success-card">
+                  <div className="success-icon">
                     <CheckCircle2 size={36} />
                   </div>
-                  <h2 style={{ color: 'var(--accent-800)', fontSize: '1.75rem', marginBottom: '0.75rem' }}>
-                    Enquiry Received Successfully
-                  </h2>
-                  <p style={{ color: 'var(--accent-700)', fontSize: '1.05rem', lineHeight: 1.6, marginBottom: '1.5rem' }}>
+                  <h2>Enquiry Received Successfully</h2>
+                  <p>
                     Thank you. Your appointment enquiry has been safely recorded. Our clinic desk will review Dr. Ali Haidar's schedule and contact you at your provided phone or email to confirm your time slot.
                   </p>
-                  <div
-                    style={{
-                      backgroundColor: 'rgba(255, 255, 255, 0.7)',
-                      padding: '1rem',
-                      borderRadius: 'var(--radius-lg)',
-                      fontSize: '0.875rem',
-                      color: 'var(--accent-800)',
-                      marginBottom: '2rem',
-                      border: '1px solid var(--accent-200)',
-                    }}
-                  >
+                  <div className="success-note">
                     Please note: This enquiry is not an immediate confirmed booking. You will receive a direct phone call or message before your consultation.
                   </div>
                   <button
@@ -210,15 +160,14 @@ export const AppointmentPage: React.FC = () => {
               ) : (
                 <form
                   onSubmit={handleSubmit}
-                  className="card"
-                  style={{ padding: '2.5rem' }}
+                  className="card form-card"
                   noValidate
                 >
-                  <h2 style={{ fontSize: '1.4rem', color: 'var(--navy-900)', marginBottom: '0.5rem' }}>
+                  <h2 className="form-card-title">
                     Patient Consultation Details
                   </h2>
-                  <p style={{ fontSize: '0.9rem', color: 'var(--navy-600)', marginBottom: '1.75rem' }}>
-                    Please fill out the details below. All fields marked with (<span style={{ color: '#dc2626' }}>*</span>) are required.
+                  <p className="form-card-intro">
+                    Please fill out the details below. All fields marked with (<span style={{ color: 'var(--status-cancelled)' }}>*</span>) are required.
                   </p>
 
                   {serverError && (
@@ -247,7 +196,7 @@ export const AppointmentPage: React.FC = () => {
                   </div>
 
                   {/* Email & Phone Grid */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+                  <div className="field-grid">
                     <div className="form-group">
                       <label htmlFor="email" className="form-label">
                         Email Address <span className="required">*</span>
@@ -284,7 +233,7 @@ export const AppointmentPage: React.FC = () => {
                   </div>
 
                   {/* Preferred Date & Time Slot Grid */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+                  <div className="field-grid">
                     <div className="form-group">
                       <label htmlFor="preferred_date" className="form-label">
                         Preferred Date <span className="required">*</span>
@@ -358,21 +307,8 @@ export const AppointmentPage: React.FC = () => {
                   </div>
 
                   {/* Privacy & Health Notice */}
-                  <div
-                    style={{
-                      backgroundColor: 'var(--navy-50)',
-                      border: '1px solid var(--navy-200)',
-                      borderRadius: 'var(--radius-lg)',
-                      padding: '0.85rem 1rem',
-                      fontSize: '0.8rem',
-                      color: 'var(--navy-600)',
-                      marginBottom: '1.5rem',
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: '0.5rem',
-                    }}
-                  >
-                    <ShieldCheck size={18} color="var(--primary-600)" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <div className="privacy-note">
+                    <ShieldCheck size={18} />
                     <span>
                       <strong>Health Privacy Notice:</strong> For patient safety and privacy, please do not attach or submit sensitive laboratory investigations, confidential scans, or personal health records in this web enquiry form.
                     </span>
@@ -382,8 +318,7 @@ export const AppointmentPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="btn btn-primary btn-lg"
-                    style={{ width: '100%', justifyContent: 'center' }}
+                    className="btn btn-primary btn-lg btn-block"
                   >
                     <Send size={18} />
                     <span>{submitting ? 'Submitting Enquiry...' : 'Submit Appointment Request'}</span>
@@ -393,41 +328,24 @@ export const AppointmentPage: React.FC = () => {
             </div>
 
             {/* Right Column: Appointment Guidelines & Doctor Practice Info */}
-            <div>
-              <div
-                className="card"
-                style={{
-                  backgroundColor: 'var(--primary-50)',
-                  border: '1px solid var(--primary-200)',
-                  padding: '2rem',
-                  marginBottom: '2rem',
-                }}
-              >
-                <h3 style={{ fontSize: '1.25rem', color: 'var(--navy-900)', marginBottom: '1rem' }}>
-                  Consultation Guidelines
-                </h3>
-                <ul
-                  style={{
-                    listStyle: 'none',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '1rem',
-                  }}
-                >
-                  <li style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', fontSize: '0.925rem', color: 'var(--navy-800)' }}>
-                    <CheckCircle2 size={18} color="var(--primary-700)" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <div className="appointment-side">
+              <div className="card guidelines-card">
+                <h3>Consultation Guidelines</h3>
+                <ul className="guidelines-list">
+                  <li className="guideline-item">
+                    <CheckCircle2 size={18} />
                     <span>
                       <strong>Enquiry vs. Confirmation:</strong> Submitting this form expresses your preferred timing. Confirmation occurs after clinic schedule verification.
                     </span>
                   </li>
-                  <li style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', fontSize: '0.925rem', color: 'var(--navy-800)' }}>
-                    <CheckCircle2 size={18} color="var(--primary-700)" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <li className="guideline-item">
+                    <CheckCircle2 size={18} />
                     <span>
                       <strong>Preparation:</strong> When attending your consultation, bring prior medical files, medication packs, and recent blood test records.
                     </span>
                   </li>
-                  <li style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', fontSize: '0.925rem', color: 'var(--navy-800)' }}>
-                    <CheckCircle2 size={18} color="var(--primary-700)" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <li className="guideline-item">
+                    <CheckCircle2 size={18} />
                     <span>
                       <strong>Cancellation / Rescheduling:</strong> If you are unable to attend, please notify as early as possible so slots can be offered to other waiting patients.
                     </span>
@@ -436,36 +354,24 @@ export const AppointmentPage: React.FC = () => {
               </div>
 
               {/* Consultation Timings Card */}
-              <div className="card" style={{ padding: '2rem' }}>
-                <h3 style={{ fontSize: '1.15rem', color: 'var(--navy-900)', marginBottom: '1rem' }}>
-                  Consultation Hours (Nepal Time)
-                </h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.9rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '1px solid var(--navy-100)' }}>
-                    <span style={{ color: 'var(--navy-600)' }}>Sunday – Thursday:</span>
-                    <strong style={{ color: 'var(--navy-900)' }}>09:00 AM – 05:00 PM</strong>
+              <div className="card hours-card">
+                <h3>Consultation Hours (Nepal Time)</h3>
+                <div className="hours-rows">
+                  <div className="hours-row">
+                    <span className="hours-day">Sunday – Thursday:</span>
+                    <strong className="hours-time">09:00 AM – 05:00 PM</strong>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '1px solid var(--navy-100)' }}>
-                    <span style={{ color: 'var(--navy-600)' }}>Friday:</span>
-                    <strong style={{ color: 'var(--navy-900)' }}>09:00 AM – 02:00 PM</strong>
+                  <div className="hours-row">
+                    <span className="hours-day">Friday:</span>
+                    <strong className="hours-time">09:00 AM – 02:00 PM</strong>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--navy-600)' }}>Saturday / Public Holidays:</span>
-                    <span style={{ color: 'var(--status-pending)', fontWeight: 600 }}>Emergency Only / Off</span>
+                  <div className="hours-row">
+                    <span className="hours-day">Saturday / Public Holidays:</span>
+                    <span className="hours-time hours-time--closed">Emergency Only / Off</span>
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    marginTop: '1.5rem',
-                    padding: '0.85rem',
-                    backgroundColor: 'rgba(239, 68, 68, 0.08)',
-                    borderRadius: 'var(--radius-md)',
-                    border: '1px solid rgba(239, 68, 68, 0.2)',
-                    fontSize: '0.825rem',
-                    color: '#991b1b',
-                  }}
-                >
+                <div className="emergency-box">
                   <strong>Immediate Emergencies:</strong> For acute chest pain, major trauma, or severe breathing distress, dial 102 or report directly to hospital casualty.
                 </div>
               </div>
@@ -477,4 +383,3 @@ export const AppointmentPage: React.FC = () => {
     </main>
   );
 };
-
