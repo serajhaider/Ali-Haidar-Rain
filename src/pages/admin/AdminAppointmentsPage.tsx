@@ -2,17 +2,13 @@ import React, { useEffect, useState, useMemo } from 'react';
 import {
   Calendar,
   Search,
-  Filter,
   CheckCircle,
   Clock,
   XCircle,
   Trash2,
   Eye,
-  FileText,
   Phone,
   Mail,
-  User,
-  AlertCircle,
   X,
   Check,
 } from 'lucide-react';
@@ -90,30 +86,21 @@ export const AdminAppointmentsPage: React.FC = () => {
   };
 
   return (
-    <div style={{ maxWidth: '1200px' }}>
+    <div className="admin-page">
       {/* Title */}
-      <div style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '1.75rem', color: 'var(--navy-900)' }}>Appointment Enquiries</h1>
-        <p style={{ color: 'var(--navy-600)', fontSize: '0.95rem' }}>
-          Review, confirm, complete, or manage patient clinical consultation requests.
-        </p>
+      <div className="admin-page-head">
+        <div className="admin-page-head-copy">
+          <h1 className="admin-page-title">Appointment Enquiries</h1>
+          <p className="admin-page-desc">
+            Review, confirm, complete, or manage patient clinical consultation requests.
+          </p>
+        </div>
       </div>
 
       {/* Filters and Search Bar */}
-      <div
-        className="card"
-        style={{
-          padding: '1.25rem',
-          marginBottom: '1.75rem',
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '1rem',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
+      <div className="card admin-toolbar">
         {/* Status Tabs */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <div className="admin-filter-tabs">
           {(['all', 'pending', 'confirmed', 'completed', 'cancelled'] as const).map((status) => {
             const count =
               status === 'all'
@@ -125,30 +112,10 @@ export const AdminAppointmentsPage: React.FC = () => {
                 key={status}
                 type="button"
                 onClick={() => setStatusFilter(status)}
-                style={{
-                  padding: '0.4rem 0.85rem',
-                  borderRadius: 'var(--radius-md)',
-                  border: `1px solid ${isActive ? 'var(--primary-600)' : 'var(--navy-200)'}`,
-                  backgroundColor: isActive ? 'var(--primary-600)' : '#ffffff',
-                  color: isActive ? '#ffffff' : 'var(--navy-700)',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  textTransform: 'capitalize',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                }}
+                className={`admin-filter-tab${isActive ? ' is-active' : ''}`}
               >
                 <span>{status}</span>
-                <span
-                  style={{
-                    backgroundColor: isActive ? 'rgba(255,255,255,0.2)' : 'var(--navy-100)',
-                    padding: '0.1rem 0.4rem',
-                    borderRadius: 'var(--radius-full)',
-                    fontSize: '0.75rem',
-                  }}
-                >
+                <span className="admin-filter-count">
                   {count}
                 </span>
               </button>
@@ -157,24 +124,16 @@ export const AdminAppointmentsPage: React.FC = () => {
         </div>
 
         {/* Search */}
-        <div style={{ position: 'relative', width: '280px' }}>
-          <Search
-            size={16}
-            color="var(--navy-400)"
-            style={{
-              position: 'absolute',
-              left: '0.85rem',
-              top: '50%',
-              transform: 'translateY(-50%)',
-            }}
-          />
+        <div className="admin-search">
+          <span className="admin-search-icon">
+            <Search size={16} />
+          </span>
           <input
             type="text"
             placeholder="Search patient, phone, email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="form-input"
-            style={{ paddingLeft: '2.4rem', paddingBlock: '0.5rem', fontSize: '0.875rem' }}
           />
         </div>
       </div>
@@ -183,57 +142,51 @@ export const AdminAppointmentsPage: React.FC = () => {
       {loading ? (
         <LoadingSpinner message="Loading appointment requests..." />
       ) : filteredAppointments.length === 0 ? (
-        <div className="card" style={{ padding: '3.5rem 2rem', textAlign: 'center' }}>
-          <Calendar size={48} color="var(--navy-300)" style={{ margin: '0 auto 1rem auto' }} />
-          <h3 style={{ marginBottom: '0.5rem' }}>No enquiries found</h3>
-          <p style={{ color: 'var(--navy-600)', fontSize: '0.9rem' }}>
+        <div className="card admin-empty-card">
+          <Calendar size={48} />
+          <h3>No enquiries found</h3>
+          <p>
             No appointment records match the selected status filter or search parameters.
           </p>
         </div>
       ) : (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
+        <div className="card admin-table-card">
+          <div className="admin-table-scroll">
+            <table className="admin-table">
               <thead>
-                <tr style={{ backgroundColor: 'var(--navy-50)', borderBottom: '1px solid var(--navy-200)', color: 'var(--navy-700)' }}>
-                  <th style={{ padding: '0.85rem 1.25rem', fontWeight: 600 }}>Patient</th>
-                  <th style={{ padding: '0.85rem 1rem', fontWeight: 600 }}>Schedule</th>
-                  <th style={{ padding: '0.85rem 1rem', fontWeight: 600 }}>Reason</th>
-                  <th style={{ padding: '0.85rem 1rem', fontWeight: 600 }}>Status</th>
-                  <th style={{ padding: '0.85rem 1.25rem', fontWeight: 600, textAlign: 'right' }}>Actions</th>
+                <tr>
+                  <th>Patient</th>
+                  <th>Schedule</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredAppointments.map((app) => (
-                  <tr
-                    key={app.id}
-                    style={{
-                      borderBottom: '1px solid var(--navy-100)',
-                      transition: 'background-color var(--transition-fast)',
-                    }}
-                  >
-                    <td style={{ padding: '1rem 1.25rem' }}>
-                      <div style={{ fontWeight: 700, color: 'var(--navy-900)' }}>{app.patient_name}</div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--navy-500)', marginTop: '0.2rem' }}>
+                  <tr key={app.id}>
+                    <td>
+                      <div className="admin-cell-title">{app.patient_name}</div>
+                      <div className="admin-cell-sub">
                         {app.phone} • {app.email}
                       </div>
                     </td>
-                    <td style={{ padding: '1rem 1rem' }}>
-                      <div style={{ color: 'var(--navy-900)', fontWeight: 600 }}>{app.preferred_date}</div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--navy-600)', marginTop: '0.2rem' }}>
+                    <td>
+                      <div className="admin-cell-main">{app.preferred_date}</div>
+                      <div className="admin-cell-sub">
                         {app.preferred_time}
                       </div>
                     </td>
-                    <td style={{ padding: '1rem 1rem', maxWidth: '220px' }}>
-                      <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--navy-800)' }}>
+                    <td>
+                      <div className="admin-cell-truncate">
                         {app.reason || 'General Consultation'}
                       </div>
                     </td>
-                    <td style={{ padding: '1rem 1rem' }}>
+                    <td>
                       <span className={`badge badge-${app.status}`}>{app.status}</span>
                     </td>
-                    <td style={{ padding: '1rem 1.25rem', textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
+                    <td>
+                      <div className="admin-row-actions">
                         <button
                           type="button"
                           onClick={() => openDetails(app)}
@@ -246,9 +199,9 @@ export const AdminAppointmentsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDelete(app.id)}
-                          className="btn btn-secondary btn-sm"
-                          style={{ color: '#dc2626' }}
+                          className="btn btn-secondary btn-sm admin-icon-btn admin-danger-btn"
                           title="Delete Request"
+                          aria-label="Delete Request"
                         >
                           <Trash2 size={15} />
                         </button>
@@ -265,76 +218,53 @@ export const AdminAppointmentsPage: React.FC = () => {
       {/* Appointment Details Modal */}
       {selectedAppointment && (
         <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1100,
-            padding: '1rem',
-          }}
+          className="modal-overlay"
           onClick={() => setSelectedAppointment(null)}
         >
           <div
-            className="card"
-            style={{
-              width: '100%',
-              maxWidth: '560px',
-              backgroundColor: '#ffffff',
-              padding: '2rem',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-            }}
+            className="modal-panel admin-modal-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Appointment details"
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <div>
-                <span className={`badge badge-${selectedAppointment.status}`} style={{ marginBottom: '0.35rem' }}>
-                  {selectedAppointment.status}
-                </span>
-                <h2 style={{ fontSize: '1.35rem', color: 'var(--navy-900)' }}>
+            <div className="admin-modal-head">
+              <div className="admin-modal-head-copy">
+                <div className="admin-modal-badge-row">
+                  <span className={`badge badge-${selectedAppointment.status}`}>
+                    {selectedAppointment.status}
+                  </span>
+                </div>
+                <h2 className="admin-modal-title">
                   {selectedAppointment.patient_name}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedAppointment(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--navy-400)' }}
+                className="admin-modal-close"
+                aria-label="Close details"
               >
                 <X size={22} />
               </button>
             </div>
 
             {/* Patient Contacts */}
-            <div
-              style={{
-                backgroundColor: 'var(--navy-50)',
-                padding: '1rem',
-                borderRadius: 'var(--radius-lg)',
-                marginBottom: '1.25rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-                fontSize: '0.9rem',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Phone size={16} color="var(--primary-600)" />
-                <a href={`tel:${selectedAppointment.phone}`} style={{ fontWeight: 600 }}>
+            <div className="admin-detail-block">
+              <div className="admin-detail-line">
+                <Phone size={16} />
+                <a href={`tel:${selectedAppointment.phone}`}>
                   {selectedAppointment.phone}
                 </a>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Mail size={16} color="var(--primary-600)" />
+              <div className="admin-detail-line">
+                <Mail size={16} />
                 <a href={`mailto:${selectedAppointment.email}`}>
                   {selectedAppointment.email}
                 </a>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Calendar size={16} color="var(--primary-600)" />
+              <div className="admin-detail-line">
+                <Calendar size={16} />
                 <span>
                   Requested: <strong>{selectedAppointment.preferred_date}</strong> at <strong>{selectedAppointment.preferred_time}</strong>
                 </span>
@@ -342,20 +272,20 @@ export const AdminAppointmentsPage: React.FC = () => {
             </div>
 
             {/* Reason & Message */}
-            <div style={{ marginBottom: '1.5rem' }}>
-              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--navy-500)', marginBottom: '0.25rem' }}>
+            <div className="admin-detail-section">
+              <div className="admin-detail-label">
                 REASON FOR ENQUIRY:
               </div>
-              <p style={{ fontSize: '0.95rem', color: 'var(--navy-800)', marginBottom: '1rem' }}>
+              <p className="admin-detail-text">
                 {selectedAppointment.reason || 'General Health Consultation'}
               </p>
 
               {selectedAppointment.message && (
                 <>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--navy-500)', marginBottom: '0.25rem' }}>
+                  <div className="admin-detail-label">
                     PATIENT MESSAGE:
                   </div>
-                  <p style={{ fontSize: '0.95rem', color: 'var(--navy-700)', backgroundColor: '#ffffff', padding: '0.75rem', border: '1px solid var(--navy-200)', borderRadius: 'var(--radius-md)' }}>
+                  <p className="admin-message-box">
                     {selectedAppointment.message}
                   </p>
                 </>
@@ -363,8 +293,8 @@ export const AdminAppointmentsPage: React.FC = () => {
             </div>
 
             {/* Doctor / Admin Internal Notes */}
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label htmlFor="admin_note" className="form-label" style={{ fontSize: '0.85rem' }}>
+            <div className="admin-note-field">
+              <label htmlFor="admin_note" className="form-label">
                 Clinical Desk Notes (Private / Admin only):
               </label>
               <textarea
@@ -379,16 +309,15 @@ export const AdminAppointmentsPage: React.FC = () => {
 
             {/* Change Status Buttons */}
             <div>
-              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--navy-600)', marginBottom: '0.5rem' }}>
+              <div className="admin-status-label">
                 Update Appointment Status:
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+              <div className="admin-status-buttons">
                 <button
                   type="button"
                   disabled={actionLoading}
                   onClick={() => handleStatusChange(selectedAppointment.id, 'confirmed')}
                   className="btn btn-primary btn-sm"
-                  style={{ justifyContent: 'center' }}
                 >
                   <Check size={16} />
                   Mark Confirmed
@@ -397,8 +326,7 @@ export const AdminAppointmentsPage: React.FC = () => {
                   type="button"
                   disabled={actionLoading}
                   onClick={() => handleStatusChange(selectedAppointment.id, 'completed')}
-                  className="btn btn-secondary btn-sm"
-                  style={{ justifyContent: 'center', color: 'var(--emerald-600)' }}
+                  className="btn btn-secondary btn-sm admin-success-btn"
                 >
                   <CheckCircle size={16} />
                   Mark Completed
@@ -407,8 +335,7 @@ export const AdminAppointmentsPage: React.FC = () => {
                   type="button"
                   disabled={actionLoading}
                   onClick={() => handleStatusChange(selectedAppointment.id, 'pending')}
-                  className="btn btn-secondary btn-sm"
-                  style={{ justifyContent: 'center', color: 'var(--status-pending)' }}
+                  className="btn btn-secondary btn-sm admin-warning-btn"
                 >
                   <Clock size={16} />
                   Reset to Pending
@@ -417,8 +344,7 @@ export const AdminAppointmentsPage: React.FC = () => {
                   type="button"
                   disabled={actionLoading}
                   onClick={() => handleStatusChange(selectedAppointment.id, 'cancelled')}
-                  className="btn btn-secondary btn-sm"
-                  style={{ justifyContent: 'center', color: '#dc2626' }}
+                  className="btn btn-secondary btn-sm admin-danger-btn"
                 >
                   <XCircle size={16} />
                   Mark Cancelled
@@ -432,3 +358,4 @@ export const AdminAppointmentsPage: React.FC = () => {
   );
 };
 
+export default AdminAppointmentsPage;

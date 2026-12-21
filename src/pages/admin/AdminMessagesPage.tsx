@@ -3,13 +3,9 @@ import {
   MessageSquare,
   Search,
   Mail,
-  Phone,
   Trash2,
-  CheckCircle,
   Eye,
   X,
-  Clock,
-  AlertCircle,
 } from 'lucide-react';
 import { ContactMessage } from '../../types';
 import {
@@ -74,35 +70,27 @@ export const AdminMessagesPage: React.FC = () => {
   });
 
   return (
-    <div style={{ maxWidth: '1200px' }}>
+    <div className="admin-page">
       {/* Header */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-        <div>
-          <h1 style={{ fontSize: '1.75rem', color: 'var(--navy-900)' }}>Contact Messages</h1>
-          <p style={{ color: 'var(--navy-600)', fontSize: '0.95rem' }}>
+      <div className="admin-page-head">
+        <div className="admin-page-head-copy">
+          <h1 className="admin-page-title">Contact Messages</h1>
+          <p className="admin-page-desc">
             Inquiries, correspondence, and patient communications from the website contact form.
           </p>
         </div>
 
         {/* Search */}
-        <div style={{ position: 'relative', width: '280px' }}>
-          <Search
-            size={16}
-            color="var(--navy-400)"
-            style={{
-              position: 'absolute',
-              left: '0.85rem',
-              top: '50%',
-              transform: 'translateY(-50%)',
-            }}
-          />
+        <div className="admin-search">
+          <span className="admin-search-icon">
+            <Search size={16} />
+          </span>
           <input
             type="text"
             placeholder="Search messages..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="form-input"
-            style={{ paddingLeft: '2.4rem', paddingBlock: '0.5rem', fontSize: '0.875rem' }}
           />
         </div>
       </div>
@@ -111,58 +99,54 @@ export const AdminMessagesPage: React.FC = () => {
       {loading ? (
         <LoadingSpinner message="Loading inbox..." />
       ) : filteredMessages.length === 0 ? (
-        <div className="card" style={{ padding: '3.5rem 2rem', textAlign: 'center' }}>
-          <MessageSquare size={48} color="var(--navy-300)" style={{ margin: '0 auto 1rem auto' }} />
-          <h3 style={{ marginBottom: '0.5rem' }}>No messages found</h3>
-          <p style={{ color: 'var(--navy-600)', fontSize: '0.9rem' }}>
+        <div className="card admin-empty-card">
+          <MessageSquare size={48} />
+          <h3>No messages found</h3>
+          <p>
             No incoming communications match your search filters.
           </p>
         </div>
       ) : (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
+        <div className="card admin-table-card">
+          <div className="admin-table-scroll">
+            <table className="admin-table admin-table--messages">
               <thead>
-                <tr style={{ backgroundColor: 'var(--navy-50)', borderBottom: '1px solid var(--navy-200)', color: 'var(--navy-700)' }}>
-                  <th style={{ padding: '0.85rem 1.25rem', fontWeight: 600 }}>Sender</th>
-                  <th style={{ padding: '0.85rem 1rem', fontWeight: 600 }}>Subject</th>
-                  <th style={{ padding: '0.85rem 1rem', fontWeight: 600 }}>Date</th>
-                  <th style={{ padding: '0.85rem 1rem', fontWeight: 600 }}>Status</th>
-                  <th style={{ padding: '0.85rem 1.25rem', fontWeight: 600, textAlign: 'right' }}>Actions</th>
+                <tr>
+                  <th>Sender</th>
+                  <th>Subject</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredMessages.map((msg) => (
                   <tr
                     key={msg.id}
-                    style={{
-                      borderBottom: '1px solid var(--navy-100)',
-                      backgroundColor: msg.is_read ? 'transparent' : 'rgba(2, 132, 199, 0.04)',
-                      fontWeight: msg.is_read ? 400 : 600,
-                    }}
+                    className={msg.is_read ? '' : 'is-unread'}
                   >
-                    <td style={{ padding: '1rem 1.25rem' }}>
-                      <div style={{ color: 'var(--navy-900)' }}>{msg.name}</div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--navy-500)', fontWeight: 400 }}>
+                    <td>
+                      <div className="admin-cell-main">{msg.name}</div>
+                      <div className="admin-cell-sub">
                         {msg.email} {msg.phone ? `• ${msg.phone}` : ''}
                       </div>
                     </td>
-                    <td style={{ padding: '1rem 1rem', maxWidth: '320px' }}>
-                      <div style={{ color: 'var(--navy-900)' }}>{msg.subject}</div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--navy-600)', fontWeight: 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <td>
+                      <div className="admin-cell-main">{msg.subject}</div>
+                      <div className="admin-cell-sub admin-cell-truncate admin-cell-truncate--subject">
                         {msg.message}
                       </div>
                     </td>
-                    <td style={{ padding: '1rem 1rem', color: 'var(--navy-600)', fontSize: '0.85rem', fontWeight: 400 }}>
+                    <td className="admin-cell-muted">
                       {new Date(msg.created_at).toLocaleDateString()}
                     </td>
-                    <td style={{ padding: '1rem 1rem' }}>
+                    <td>
                       <span className={`badge ${msg.is_read ? 'badge-blue' : 'badge-pending'}`}>
                         {msg.is_read ? 'Read' : 'Unread'}
                       </span>
                     </td>
-                    <td style={{ padding: '1rem 1.25rem', textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
+                    <td>
+                      <div className="admin-row-actions">
                         <button
                           type="button"
                           onClick={() => openMessage(msg)}
@@ -175,9 +159,9 @@ export const AdminMessagesPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDelete(msg.id)}
-                          className="btn btn-secondary btn-sm"
-                          style={{ color: '#dc2626' }}
+                          className="btn btn-secondary btn-sm admin-icon-btn admin-danger-btn"
                           title="Delete Message"
+                          aria-label="Delete Message"
                         >
                           <Trash2 size={15} />
                         </button>
@@ -194,106 +178,72 @@ export const AdminMessagesPage: React.FC = () => {
       {/* Message View Modal */}
       {selectedMessage && (
         <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1100,
-            padding: '1rem',
-          }}
+          className="modal-overlay"
           onClick={() => setSelectedMessage(null)}
         >
           <div
-            className="card"
-            style={{
-              width: '100%',
-              maxWidth: '560px',
-              backgroundColor: '#ffffff',
-              padding: '2rem',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-            }}
+            className="modal-panel admin-modal-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Message details"
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
-              <div>
-                <span className={`badge ${selectedMessage.is_read ? 'badge-blue' : 'badge-pending'}`} style={{ marginBottom: '0.35rem' }}>
-                  {selectedMessage.is_read ? 'Read' : 'New'}
-                </span>
-                <h2 style={{ fontSize: '1.35rem', color: 'var(--navy-900)' }}>
+            <div className="admin-modal-head">
+              <div className="admin-modal-head-copy">
+                <div className="admin-modal-badge-row">
+                  <span className={`badge ${selectedMessage.is_read ? 'badge-blue' : 'badge-pending'}`}>
+                    {selectedMessage.is_read ? 'Read' : 'New'}
+                  </span>
+                </div>
+                <h2 className="admin-modal-title">
                   {selectedMessage.subject}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedMessage(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--navy-400)' }}
+                className="admin-modal-close"
+                aria-label="Close message"
               >
                 <X size={22} />
               </button>
             </div>
 
             {/* Sender Info */}
-            <div
-              style={{
-                backgroundColor: 'var(--navy-50)',
-                padding: '1rem',
-                borderRadius: 'var(--radius-lg)',
-                marginBottom: '1.5rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.4rem',
-                fontSize: '0.9rem',
-              }}
-            >
-              <div>
-                <span style={{ color: 'var(--navy-500)' }}>From: </span>
-                <strong style={{ color: 'var(--navy-900)' }}>{selectedMessage.name}</strong>
+            <div className="admin-contact-block">
+              <div className="admin-contact-row">
+                <span>From: </span>
+                <strong>{selectedMessage.name}</strong>
               </div>
-              <div>
-                <span style={{ color: 'var(--navy-500)' }}>Email: </span>
-                <a href={`mailto:${selectedMessage.email}`} style={{ fontWeight: 600 }}>
+              <div className="admin-contact-row">
+                <span>Email: </span>
+                <a href={`mailto:${selectedMessage.email}`}>
                   {selectedMessage.email}
                 </a>
               </div>
               {selectedMessage.phone && (
-                <div>
-                  <span style={{ color: 'var(--navy-500)' }}>Phone: </span>
+                <div className="admin-contact-row">
+                  <span>Phone: </span>
                   <a href={`tel:${selectedMessage.phone}`}>{selectedMessage.phone}</a>
                 </div>
               )}
-              <div style={{ fontSize: '0.8rem', color: 'var(--navy-500)', marginTop: '0.25rem' }}>
+              <div className="admin-contact-date">
                 Received: {new Date(selectedMessage.created_at).toLocaleString()}
               </div>
             </div>
 
             {/* Message Body */}
-            <div style={{ marginBottom: '2rem' }}>
-              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--navy-500)', marginBottom: '0.5rem' }}>
+            <div className="admin-detail-section">
+              <div className="admin-detail-label">
                 MESSAGE CONTENT:
               </div>
-              <div
-                style={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid var(--navy-200)',
-                  borderRadius: 'var(--radius-lg)',
-                  padding: '1.25rem',
-                  fontSize: '0.95rem',
-                  lineHeight: 1.7,
-                  color: 'var(--navy-800)',
-                  whiteSpace: 'pre-wrap',
-                }}
-              >
+              <div className="admin-message-box">
                 {selectedMessage.message}
               </div>
             </div>
 
             {/* Actions */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="admin-message-modal-actions">
               <button
                 type="button"
                 onClick={() => handleToggleRead(selectedMessage)}
@@ -317,3 +267,4 @@ export const AdminMessagesPage: React.FC = () => {
   );
 };
 
+export default AdminMessagesPage;

@@ -7,7 +7,6 @@ import {
   MessageSquare,
   LogOut,
   ExternalLink,
-  ShieldCheck,
   Stethoscope,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
@@ -30,55 +29,22 @@ export const AdminLayout: React.FC = () => {
   ];
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f8fafc' }}>
+    <div className="admin-shell">
       {/* Sidebar */}
-      <aside
-        style={{
-          width: '260px',
-          backgroundColor: '#0f172a',
-          color: '#ffffff',
-          display: 'flex',
-          flexDirection: 'column',
-          flexShrink: 0,
-        }}
-        className="admin-sidebar"
-      >
+      <aside className="admin-sidebar">
         {/* Brand header */}
-        <div
-          style={{
-            padding: '1.5rem',
-            borderBottom: '1px solid #1e293b',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.75rem',
-          }}
-        >
-          <div
-            style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: 'var(--radius-md)',
-              backgroundColor: 'rgba(2, 132, 199, 0.25)',
-              color: '#38bdf8',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
+        <div className="admin-brand">
+          <div className="admin-brand-mark">
             <Stethoscope size={20} />
           </div>
-          <div>
-            <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#ffffff' }}>
-              Doctor Admin
-            </div>
-            <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-              {DOCTOR_INFO.name}
-            </div>
+          <div className="admin-brand-copy">
+            <div className="admin-brand-title">Doctor Admin</div>
+            <div className="admin-brand-sub">{DOCTOR_INFO.name}</div>
           </div>
         </div>
 
         {/* Navigation Items */}
-        <nav style={{ padding: '1.25rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: 1 }}>
+        <nav className="admin-nav">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -86,18 +52,7 @@ export const AdminLayout: React.FC = () => {
                 key={item.path}
                 to={item.path}
                 end={item.exact}
-                style={({ isActive }) => ({
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  padding: '0.75rem 1rem',
-                  borderRadius: 'var(--radius-md)',
-                  fontSize: '0.9rem',
-                  fontWeight: isActive ? 600 : 500,
-                  color: isActive ? '#ffffff' : '#94a3b8',
-                  backgroundColor: isActive ? 'var(--primary-600)' : 'transparent',
-                  transition: 'all var(--transition-fast)',
-                })}
+                className={({ isActive }) => `admin-nav-link${isActive ? ' is-active' : ''}`}
               >
                 <Icon size={18} />
                 <span>{item.label}</span>
@@ -107,19 +62,12 @@ export const AdminLayout: React.FC = () => {
         </nav>
 
         {/* Footer info & Logout */}
-        <div style={{ padding: '1rem', borderTop: '1px solid #1e293b', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+        <div className="admin-sidebar-foot">
           <Link
             to="/"
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              color: '#94a3b8',
-              fontSize: '0.85rem',
-              padding: '0.5rem 0.75rem',
-            }}
+            className="admin-side-link"
           >
             <ExternalLink size={16} />
             <span>View Live Website</span>
@@ -128,19 +76,7 @@ export const AdminLayout: React.FC = () => {
           <button
             type="button"
             onClick={handleLogout}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              color: '#f87171',
-              backgroundColor: 'transparent',
-              border: 'none',
-              padding: '0.5rem 0.75rem',
-              cursor: 'pointer',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              borderRadius: 'var(--radius-sm)',
-            }}
+            className="admin-logout-btn"
           >
             <LogOut size={16} />
             <span>Sign Out</span>
@@ -149,26 +85,14 @@ export const AdminLayout: React.FC = () => {
       </aside>
 
       {/* Main Content Area */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div className="admin-main">
         {/* Top Header */}
-        <header
-          style={{
-            height: '65px',
-            backgroundColor: '#ffffff',
-            borderBottom: '1px solid var(--navy-200)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '0 2rem',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <span style={{ fontSize: '0.875rem', color: 'var(--navy-600)' }}>
-              Logged in as: <strong>{user?.email || 'Administrator'}</strong>
-            </span>
+        <header className="admin-topbar">
+          <div className="admin-topbar-user">
+            Logged in as: <strong>{user?.email || 'Administrator'}</strong>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div className="admin-topbar-actions">
             <Link to="/" className="btn btn-secondary btn-sm">
               <ExternalLink size={14} />
               <span>Public Website</span>
@@ -177,7 +101,7 @@ export const AdminLayout: React.FC = () => {
         </header>
 
         {/* Content Outlet */}
-        <div style={{ padding: '2rem', flex: 1 }}>
+        <div className="admin-content">
           <Outlet />
         </div>
       </div>

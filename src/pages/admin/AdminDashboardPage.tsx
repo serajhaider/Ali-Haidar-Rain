@@ -62,26 +62,17 @@ export const AdminDashboardPage: React.FC = () => {
   const publishedArticlesCount = articles.filter((a) => a.is_published).length;
 
   return (
-    <div style={{ maxWidth: '1200px' }}>
+    <div className="admin-page">
       {/* Header */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '1rem',
-          marginBottom: '2rem',
-        }}
-      >
-        <div>
-          <h1 style={{ fontSize: '1.75rem', color: 'var(--navy-900)', fontWeight: 800 }}>Dashboard Overview</h1>
-          <p style={{ color: 'var(--navy-600)', fontSize: '0.95rem' }}>
+      <div className="admin-page-head">
+        <div className="admin-page-head-copy">
+          <h1 className="admin-page-title">Dashboard Overview</h1>
+          <p className="admin-page-desc">
             Clinical consultation enquiries, message inbox, and article publications.
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
+        <div className="admin-page-actions">
           <Link to="/admin/articles" className="btn btn-secondary btn-sm">
             <PlusCircle size={16} />
             <span>Write New Article</span>
@@ -94,223 +85,124 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       {/* Metric Cards Grid - Real database queries */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '1.25rem',
-          marginBottom: '2.5rem',
-        }}
-      >
+      <div className="admin-stat-grid">
         {/* Total Appointments */}
-        <div className="card" style={{ padding: '1.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="card admin-stat-card">
+          <div className="admin-stat-head">
             <div>
-              <span style={{ fontSize: '0.85rem', color: 'var(--navy-500)', fontWeight: 600 }}>Total Enquiries</span>
-              <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--navy-900)', marginTop: '0.25rem' }}>
-                {appointments.length}
-              </div>
+              <span className="admin-stat-label">Total Enquiries</span>
+              <div className="admin-stat-value">{appointments.length}</div>
             </div>
-            <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: 'var(--radius-lg)',
-                backgroundColor: 'var(--primary-100)',
-                color: 'var(--primary-700)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+            <div className="admin-stat-icon">
               <Calendar size={20} />
             </div>
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--primary-700)', marginTop: '0.75rem', fontWeight: 600 }}>
+          <div className="admin-stat-foot">
             <Link to="/admin/appointments">View Schedule &rarr;</Link>
           </div>
         </div>
 
         {/* Pending Appointments */}
-        <div className="card" style={{ padding: '1.5rem', borderLeft: '4px solid var(--status-pending)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="card admin-stat-card admin-stat-card--pending">
+          <div className="admin-stat-head">
             <div>
-              <span style={{ fontSize: '0.85rem', color: 'var(--navy-500)', fontWeight: 600 }}>Pending Review</span>
-              <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--status-pending)', marginTop: '0.25rem' }}>
-                {pendingCount}
-              </div>
+              <span className="admin-stat-label">Pending Review</span>
+              <div className="admin-stat-value admin-stat-value--pending">{pendingCount}</div>
             </div>
-            <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: 'var(--radius-lg)',
-                backgroundColor: 'var(--status-pending-bg)',
-                color: 'var(--status-pending)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+            <div className="admin-stat-icon admin-stat-icon--pending">
               <Clock size={20} />
             </div>
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--navy-500)', marginTop: '0.75rem' }}>
+          <div className="admin-stat-foot">
             Requires clinical confirmation
           </div>
         </div>
 
         {/* Confirmed Appointments */}
-        <div className="card" style={{ padding: '1.5rem', borderLeft: '4px solid var(--status-confirmed)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="card admin-stat-card admin-stat-card--confirmed">
+          <div className="admin-stat-head">
             <div>
-              <span style={{ fontSize: '0.85rem', color: 'var(--navy-500)', fontWeight: 600 }}>Confirmed Slots</span>
-              <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--status-confirmed)', marginTop: '0.25rem' }}>
-                {confirmedCount}
-              </div>
+              <span className="admin-stat-label">Confirmed Slots</span>
+              <div className="admin-stat-value admin-stat-value--confirmed">{confirmedCount}</div>
             </div>
-            <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: 'var(--radius-lg)',
-                backgroundColor: 'var(--status-confirmed-bg)',
-                color: 'var(--status-confirmed)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+            <div className="admin-stat-icon admin-stat-icon--confirmed">
               <CheckCircle size={20} />
             </div>
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--navy-500)', marginTop: '0.75rem' }}>
+          <div className="admin-stat-foot">
             Active patient appointments
           </div>
         </div>
 
         {/* Unread Contact Messages */}
-        <div className="card" style={{ padding: '1.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="card admin-stat-card admin-stat-card--messages">
+          <div className="admin-stat-head">
             <div>
-              <span style={{ fontSize: '0.85rem', color: 'var(--navy-500)', fontWeight: 600 }}>Unread Messages</span>
-              <div
-                style={{
-                  fontSize: '2rem',
-                  fontWeight: 800,
-                  color: unreadMessagesCount > 0 ? '#dc2626' : 'var(--navy-900)',
-                  marginTop: '0.25rem',
-                }}
-              >
+              <span className="admin-stat-label">Unread Messages</span>
+              <div className={`admin-stat-value${unreadMessagesCount > 0 ? ' admin-stat-value--alert' : ''}`}>
                 {unreadMessagesCount}
               </div>
             </div>
-            <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: 'var(--radius-lg)',
-                backgroundColor: 'var(--accent-100)',
-                color: 'var(--accent-700)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+            <div className="admin-stat-icon admin-stat-icon--accent">
               <MessageSquare size={20} />
             </div>
           </div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--navy-500)', marginTop: '0.75rem' }}>
+          <div className="admin-stat-foot">
             {messages.length} total messages received
           </div>
         </div>
       </div>
 
       {/* Two Column Layout: Real Database Enquiries & Messages with Clean Empty States */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '2rem' }}>
+      <div className="admin-dash-grid">
         {/* Left: Recent Appointment Requests */}
-        <div className="card" style={{ padding: '1.75rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-            <h2 style={{ fontSize: '1.2rem', color: 'var(--navy-900)', fontWeight: 700 }}>
-              Recent Appointment Enquiries
-            </h2>
-            <Link to="/admin/appointments" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--primary-700)' }}>
+        <div className="card admin-panel-card">
+          <div className="admin-panel-head">
+            <h2 className="admin-panel-title">Recent Appointment Enquiries</h2>
+            <Link to="/admin/appointments" className="admin-panel-link">
               View All &rarr;
             </Link>
           </div>
 
           {appointments.length === 0 ? (
-            <div
-              style={{
-                textAlign: 'center',
-                padding: '3rem 1.5rem',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '0.75rem',
-              }}
-            >
-              <div
-                style={{
-                  width: '52px',
-                  height: '52px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--navy-100)',
-                  color: 'var(--navy-400)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
+            <div className="admin-empty">
+              <div className="admin-empty-icon">
                 <CalendarX size={26} />
               </div>
-              <p style={{ color: 'var(--navy-700)', fontSize: '0.95rem', fontWeight: 600, margin: 0 }}>
-                No enquiries yet
-              </p>
-              <p style={{ color: 'var(--navy-500)', fontSize: '0.85rem', margin: 0 }}>
+              <p className="admin-empty-title">No enquiries yet</p>
+              <p className="admin-empty-text">
                 Patient consultation requests submitted through the appointment booking form will appear here.
               </p>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div className="admin-list">
               {appointments.slice(0, 5).map((app) => (
-                <div
-                  key={app.id}
-                  style={{
-                    padding: '1rem',
-                    borderRadius: 'var(--radius-lg)',
-                    border: '1px solid var(--navy-200)',
-                    backgroundColor: 'var(--navy-50)',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.35rem' }}>
-                    <strong style={{ fontSize: '0.95rem', color: 'var(--navy-900)' }}>{app.patient_name}</strong>
+                <div key={app.id} className="admin-appt-item">
+                  <div className="admin-appt-top">
+                    <strong className="admin-appt-name">{app.patient_name}</strong>
                     <span className={`badge badge-${app.status}`}>{app.status}</span>
                   </div>
-                  <div style={{ fontSize: '0.85rem', color: 'var(--navy-600)', marginBottom: '0.5rem' }}>
+                  <div className="admin-appt-meta">
                     📅 {app.preferred_date} &bull; ⏰ {app.preferred_time}
                   </div>
                   {app.reason && (
-                    <div style={{ fontSize: '0.825rem', color: 'var(--navy-700)', fontStyle: 'italic', marginBottom: '0.75rem' }}>
+                    <div className="admin-appt-reason">
                       "{app.reason}"
                     </div>
                   )}
                   {app.status === 'pending' && (
-                    <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+                    <div className="admin-appt-actions">
                       <button
                         type="button"
                         onClick={() => handleQuickStatusUpdate(app.id, 'confirmed')}
-                        className="btn btn-primary btn-sm"
-                        style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem' }}
+                        className="btn btn-primary btn-sm admin-btn-compact"
                       >
                         Confirm Slot
                       </button>
                       <button
                         type="button"
                         onClick={() => handleQuickStatusUpdate(app.id, 'cancelled')}
-                        className="btn btn-secondary btn-sm"
-                        style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', color: '#dc2626' }}
+                        className="btn btn-secondary btn-sm admin-btn-compact admin-danger-btn"
                       >
                         Decline
                       </button>
@@ -323,83 +215,43 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
 
         {/* Right: Recent Messages & Quick Overview */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+        <div className="admin-dash-side">
           {/* Recent Messages */}
-          <div className="card" style={{ padding: '1.75rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <h2 style={{ fontSize: '1.2rem', color: 'var(--navy-900)', fontWeight: 700 }}>
-                Recent Contact Messages
-              </h2>
-              <Link to="/admin/messages" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--primary-700)' }}>
+          <div className="card admin-panel-card">
+            <div className="admin-panel-head">
+              <h2 className="admin-panel-title">Recent Contact Messages</h2>
+              <Link to="/admin/messages" className="admin-panel-link">
                 View Inbox &rarr;
               </Link>
             </div>
 
             {messages.length === 0 ? (
-              <div
-                style={{
-                  textAlign: 'center',
-                  padding: '3rem 1.5rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.75rem',
-                }}
-              >
-                <div
-                  style={{
-                    width: '52px',
-                    height: '52px',
-                    borderRadius: '50%',
-                    backgroundColor: 'var(--navy-100)',
-                    color: 'var(--navy-400)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
+              <div className="admin-empty">
+                <div className="admin-empty-icon">
                   <Inbox size={26} />
                 </div>
-                <p style={{ color: 'var(--navy-700)', fontSize: '0.95rem', fontWeight: 600, margin: 0 }}>
-                  No messages yet
-                </p>
-                <p style={{ color: 'var(--navy-500)', fontSize: '0.85rem', margin: 0 }}>
+                <p className="admin-empty-title">No messages yet</p>
+                <p className="admin-empty-text">
                   Inquiries and communications submitted via the website contact form will appear here.
                 </p>
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="admin-list">
                 {messages.slice(0, 4).map((msg) => (
                   <div
                     key={msg.id}
-                    style={{
-                      padding: '0.85rem 1rem',
-                      borderRadius: 'var(--radius-lg)',
-                      border: `1px solid ${msg.is_read ? 'var(--navy-200)' : 'var(--primary-300)'}`,
-                      backgroundColor: msg.is_read ? 'transparent' : 'var(--primary-50)',
-                    }}
+                    className={`admin-msg-item${msg.is_read ? '' : ' admin-msg-item--unread'}`}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-                      <strong style={{ fontSize: '0.9rem', color: 'var(--navy-900)' }}>{msg.name}</strong>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--navy-500)' }}>
+                    <div className="admin-msg-top">
+                      <strong className="admin-msg-name">{msg.name}</strong>
+                      <span className="admin-msg-date">
                         {new Date(msg.created_at).toLocaleDateString()}
                       </span>
                     </div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--primary-800)' }}>
+                    <div className="admin-msg-subject">
                       {msg.subject}
                     </div>
-                    <p
-                      style={{
-                        fontSize: '0.8rem',
-                        color: 'var(--navy-600)',
-                        marginTop: '0.2rem',
-                        marginBottom: 0,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
+                    <p className="admin-msg-preview">
                       {msg.message}
                     </p>
                   </div>
@@ -409,18 +261,18 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
 
           {/* Published Articles Stat */}
-          <div className="card" style={{ padding: '1.75rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h2 style={{ fontSize: '1.15rem', color: 'var(--navy-900)', fontWeight: 700 }}>Educational Articles</h2>
+          <div className="card admin-panel-card">
+            <div className="admin-panel-head">
+              <h2 className="admin-panel-title">Educational Articles</h2>
               <Link to="/admin/articles" className="btn btn-secondary btn-sm">
                 Manage
               </Link>
             </div>
-            <p style={{ fontSize: '0.9rem', color: 'var(--navy-600)', marginBottom: '1rem' }}>
+            <p className="admin-panel-text">
               <strong>{publishedArticlesCount}</strong> live health education articles available on the website.
             </p>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <Link to="/admin/articles" className="btn btn-primary btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
+            <div>
+              <Link to="/admin/articles" className="btn btn-primary btn-sm admin-articles-action-btn">
                 <PlusCircle size={16} />
                 <span>Publish New Article</span>
               </Link>

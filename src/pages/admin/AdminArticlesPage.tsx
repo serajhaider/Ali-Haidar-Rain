@@ -4,14 +4,8 @@ import {
   Plus,
   Edit2,
   Trash2,
-  Eye,
-  Check,
   X,
-  Clock,
-  Tag,
   AlertCircle,
-  FileCheck,
-  Calendar,
 } from 'lucide-react';
 import { Article, ArticleInput } from '../../types';
 import {
@@ -139,30 +133,32 @@ export const AdminArticlesPage: React.FC = () => {
   };
 
   return (
-    <div style={{ maxWidth: '1200px' }}>
+    <div className="admin-page">
       {/* Header */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-        <div>
-          <h1 style={{ fontSize: '1.75rem', color: 'var(--navy-900)' }}>Medical Education Articles</h1>
-          <p style={{ color: 'var(--navy-600)', fontSize: '0.95rem' }}>
+      <div className="admin-page-head">
+        <div className="admin-page-head-copy">
+          <h1 className="admin-page-title">Medical Education Articles</h1>
+          <p className="admin-page-desc">
             Publish, edit, and categorize educational content for patients across Nepal.
           </p>
         </div>
 
-        <button type="button" onClick={openCreateModal} className="btn btn-primary btn-sm">
-          <Plus size={16} />
-          <span>Create New Article</span>
-        </button>
+        <div className="admin-page-actions">
+          <button type="button" onClick={openCreateModal} className="btn btn-primary btn-sm">
+            <Plus size={16} />
+            <span>Create New Article</span>
+          </button>
+        </div>
       </div>
 
       {/* Article List Table */}
       {loading ? (
         <LoadingSpinner message="Loading articles..." />
       ) : articles.length === 0 ? (
-        <div className="card" style={{ padding: '3.5rem 2rem', textAlign: 'center' }}>
-          <BookOpen size={48} color="var(--navy-300)" style={{ margin: '0 auto 1rem auto' }} />
-          <h3 style={{ marginBottom: '0.5rem' }}>No articles yet</h3>
-          <p style={{ color: 'var(--navy-600)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
+        <div className="card admin-empty-card">
+          <BookOpen size={48} />
+          <h3>No articles yet</h3>
+          <p>
             Start sharing verified health knowledge by writing your first article.
           </p>
           <button type="button" onClick={openCreateModal} className="btn btn-primary">
@@ -170,45 +166,40 @@ export const AdminArticlesPage: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
+        <div className="card admin-table-card">
+          <div className="admin-table-scroll">
+            <table className="admin-table admin-table--articles">
               <thead>
-                <tr style={{ backgroundColor: 'var(--navy-50)', borderBottom: '1px solid var(--navy-200)', color: 'var(--navy-700)' }}>
-                  <th style={{ padding: '0.85rem 1.25rem', fontWeight: 600 }}>Article Title</th>
-                  <th style={{ padding: '0.85rem 1rem', fontWeight: 600 }}>Category</th>
-                  <th style={{ padding: '0.85rem 1rem', fontWeight: 600 }}>Read Time</th>
-                  <th style={{ padding: '0.85rem 1rem', fontWeight: 600 }}>Status</th>
-                  <th style={{ padding: '0.85rem 1.25rem', fontWeight: 600, textAlign: 'right' }}>Actions</th>
+                <tr>
+                  <th>Article Title</th>
+                  <th>Category</th>
+                  <th>Read Time</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {articles.map((art) => (
-                  <tr key={art.id} style={{ borderBottom: '1px solid var(--navy-100)' }}>
-                    <td style={{ padding: '1rem 1.25rem', maxWidth: '350px' }}>
-                      <div style={{ fontWeight: 700, color: 'var(--navy-900)', lineHeight: 1.35 }}>
+                  <tr key={art.id}>
+                    <td>
+                      <div className="admin-cell-title">
                         {art.title}
                       </div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--navy-500)', marginTop: '0.25rem' }}>
-                        Slug: <code>{art.slug}</code>
+                      <div className="admin-cell-sub">
+                        Slug: <code className="admin-slug-code">{art.slug}</code>
                       </div>
                     </td>
-                    <td style={{ padding: '1rem 1rem' }}>
+                    <td>
                       <span className="badge badge-blue">{art.category}</span>
                     </td>
-                    <td style={{ padding: '1rem 1rem', color: 'var(--navy-600)' }}>
+                    <td className="admin-cell-muted">
                       {art.read_time}
                     </td>
-                    <td style={{ padding: '1rem 1rem' }}>
+                    <td>
                       <button
                         type="button"
                         onClick={() => handleTogglePublish(art)}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          padding: 0,
-                        }}
+                        className="admin-publish-toggle"
                         title="Click to toggle publish status"
                       >
                         <span
@@ -218,8 +209,8 @@ export const AdminArticlesPage: React.FC = () => {
                         </span>
                       </button>
                     </td>
-                    <td style={{ padding: '1rem 1.25rem', textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
+                    <td>
+                      <div className="admin-row-actions">
                         <button
                           type="button"
                           onClick={() => openEditModal(art)}
@@ -232,9 +223,9 @@ export const AdminArticlesPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDelete(art.id, art.title)}
-                          className="btn btn-secondary btn-sm"
-                          style={{ color: '#dc2626' }}
+                          className="btn btn-secondary btn-sm admin-icon-btn admin-danger-btn"
                           title="Delete Article"
+                          aria-label="Delete Article"
                         >
                           <Trash2 size={15} />
                         </button>
@@ -251,52 +242,40 @@ export const AdminArticlesPage: React.FC = () => {
       {/* Create / Edit Article Modal */}
       {modalOpen && (
         <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1100,
-            padding: '1rem',
-          }}
+          className="modal-overlay"
           onClick={() => setModalOpen(false)}
         >
           <div
-            className="card"
-            style={{
-              width: '100%',
-              maxWidth: '680px',
-              backgroundColor: '#ffffff',
-              padding: '2rem',
-              maxHeight: '92vh',
-              overflowY: 'auto',
-            }}
+            className="modal-panel admin-modal-panel admin-modal-panel--wide"
+            role="dialog"
+            aria-modal="true"
+            aria-label={editingArticleId ? 'Edit Medical Article' : 'Write New Medical Article'}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ fontSize: '1.4rem', color: 'var(--navy-900)' }}>
-                {editingArticleId ? 'Edit Medical Article' : 'Write New Medical Article'}
-              </h2>
+            <div className="admin-modal-head">
+              <div className="admin-modal-head-copy">
+                <h2 className="admin-modal-title">
+                  {editingArticleId ? 'Edit Medical Article' : 'Write New Medical Article'}
+                </h2>
+              </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--navy-400)' }}
+                className="admin-modal-close"
+                aria-label="Close article form"
               >
                 <X size={22} />
               </button>
             </div>
 
             {formError && (
-              <div className="alert alert-error" style={{ marginBottom: '1.25rem' }}>
+              <div className="alert alert-error admin-modal-alert">
                 <AlertCircle size={18} />
                 <span>{formError}</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} noValidate>
+            <form onSubmit={handleSubmit} noValidate className="admin-modal-form">
               {/* Title */}
               <div className="form-group">
                 <label htmlFor="art_title" className="form-label">
@@ -314,7 +293,7 @@ export const AdminArticlesPage: React.FC = () => {
               </div>
 
               {/* Category & Read Time Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="admin-form-grid">
                 <div className="form-group">
                   <label htmlFor="art_category" className="form-label">
                     Category <span className="required">*</span>
@@ -384,20 +363,19 @@ export const AdminArticlesPage: React.FC = () => {
               </div>
 
               {/* Publishing Status */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.75rem' }}>
+              <div className="admin-check-row">
                 <input
                   type="checkbox"
                   id="is_published"
                   checked={formData.is_published}
                   onChange={(e) => setFormData({ ...formData, is_published: e.target.checked })}
-                  style={{ width: '18px', height: '18px', cursor: 'pointer' }}
                 />
-                <label htmlFor="is_published" style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--navy-800)', cursor: 'pointer' }}>
+                <label htmlFor="is_published">
                   Publish immediately (visible to all website visitors)
                 </label>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              <div className="admin-modal-actions">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
@@ -422,3 +400,4 @@ export const AdminArticlesPage: React.FC = () => {
   );
 };
 
+export default AdminArticlesPage;
