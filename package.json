@@ -10,15 +10,11 @@
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
-    "@react-three/drei": "^9.117.3",
-    "@react-three/fiber": "^8.17.14",
     "@supabase/supabase-js": "^2.46.1",
-    "framer-motion": "^11.18.2",
     "lucide-react": "^0.460.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0",
-    "three": "^0.170.0"
+    "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
@@ -28,3 +24,4 @@
     "vite": "^5.4.10"
   }
 }
+
