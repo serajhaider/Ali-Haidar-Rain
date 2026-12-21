@@ -7,7 +7,7 @@ export const RootLayout: React.FC = () => {
   return (
     <div className="site-shell" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Navbar />
-      <div style={{ flex: 1 }}>
+      <div style={{ flex: 1, backgroundColor: 'var(--navy-50)' }}>
         <Outlet />
       </div>
       <Footer />

@@ -30,7 +30,7 @@ export const AppointmentCTA: React.FC = () => {
 
           <h2
             style={{
-              color: '#ffffff',
+              color: 'var(--surface-white)',
               fontSize: 'clamp(2rem, 3.5vw, 2.75rem)',
               fontWeight: 800,
               marginBottom: '1.25rem',
@@ -42,7 +42,7 @@ export const AppointmentCTA: React.FC = () => {
 
           <p
             style={{
-              color: '#e0effe',
+              color: 'var(--primary-100)',
               fontSize: '1.1rem',
               lineHeight: 1.7,
               marginBottom: 0,
@@ -66,7 +66,7 @@ export const AppointmentCTA: React.FC = () => {
               to="/appointment"
               className="btn btn-lg"
               style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--surface-white)',
                 color: 'var(--primary-800)',
                 fontWeight: 700,
               }}
@@ -79,7 +79,7 @@ export const AppointmentCTA: React.FC = () => {
               className="btn btn-lg btn-outline"
               style={{
                 borderColor: 'rgba(255, 255, 255, 0.5)',
-                color: '#ffffff',
+                color: 'var(--surface-white)',
               }}
             >
               <PhoneCall size={20} />
@@ -90,7 +90,7 @@ export const AppointmentCTA: React.FC = () => {
           <p
             style={{
               fontSize: '0.825rem',
-              color: '#bae0fd',
+              color: 'var(--primary-200)',
               maxWidth: '600px',
               margin: '0 auto',
               lineHeight: 1.5,

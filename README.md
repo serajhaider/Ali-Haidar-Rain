@@ -14,7 +14,7 @@ A production-ready, full-stack medical portfolio and appointment enquiry website
 - **Clinical Practice Experience:** 18 Months of Clinical Experience
 - **Profession:** Medical Doctor
 - **Country:** Nepal
-- **Target Custom Nepali Domain:** `dralirain.com.np`
+- **Target Custom Nepali Domain:** `alihaidarrain.com.np`
 - **Real Portrait Photograph Location:** `public/images/doctor-ali.jpg`
 
 > **Medical Disclaimer & Ethical Compliance:** In strict adherence to medical ethics and Nepal Medical Council (NMC) regulations, this platform does not fabricate qualifications, sub-specialty designations, or unverified affiliations. Clear placeholders (e.g. `[NMC Reg. No. - Pending Update]`, `[Affiliated Healthcare Facility]`) are employed until official verification documents are uploaded.
@@ -44,8 +44,7 @@ dr-ali-haidar-portfolio/
 │   └── workflows/
 │       └── deploy.yml          # Automated GitHub Pages build & deploy workflow
 ├── public/
-│   ├── 404.html                # GitHub Pages SPA redirect fallback script
-│   ├── CNAME                   # Custom domain pointer (dralirain.com.np)
+│   ├── _redirects              # Cloudflare Pages SPA fallback redirect rules
 │   ├── favicon.svg             # Medical emblem vector icon
 │   ├── robots.txt              # Search engine crawling rules & sitemap pointer
 │   ├── sitemap.xml             # XML sitemap for SEO discovery
@@ -139,8 +138,8 @@ VITE_SUPABASE_ANON_KEY=your-anon-public-key-here
 VITE_EMAILJS_SERVICE_ID=your_emailjs_service_id
 VITE_EMAILJS_TEMPLATE_ID=your_emailjs_template_id
 VITE_EMAILJS_PUBLIC_KEY=your_emailjs_public_key
-VITE_DOCTOR_EMAIL=contact@dralirain.com.np
-VITE_SITE_URL=https://dralirain.com.np
+VITE_DOCTOR_EMAIL=contact@alihaidarrain.com.np
+VITE_SITE_URL=https://alihaidarrain.com.np
 ```
 
 ### Step 3: Start the Development Server
@@ -188,7 +187,7 @@ npm run preview
 ### Step 3: Create the Doctor Admin Account
 1. In the Supabase Dashboard, navigate to **Authentication** -> **Users**.
 2. Click **Add User** -> **Create User**.
-3. Enter the doctor's administrative email (e.g., `admin@dralirain.com.np`) and a strong password.
+3. Enter the doctor's administrative email (e.g., `admin@alihaidarrain.com.np`) and a strong password.
 4. Toggle **Auto Confirm User?** to `ON` so no email confirmation is required.
 5. In **Authentication** -> **Providers** -> **Email**, ensure that **"Allow new users to sign up"** is **DISABLED** to prevent unauthorized registration.
 
@@ -226,73 +225,34 @@ Nepali individuals and businesses can register `.com.np` domains **100% free of 
 
 ### Step 1: Register Your Free `.com.np` Domain
 1. Visit [register.com.np](https://register.com.np/).
-2. Search for your preferred domain matching the doctor's legal name, e.g., `dralirain.com.np` or `alihajdarrain.com.np`.
+2. Search for your preferred domain matching the doctor's legal name, e.g., `alihaidarrain.com.np`.
 3. Create an account and submit the required verification document:
    - A scanned copy of the doctor's Nepali Citizenship Certificate (Nagarikta) or Passport.
    - An application cover letter requesting the domain for personal medical practice.
 4. Approval typically takes 1 to 2 business days.
 
-### Step 2: Configure DNS Records for GitHub Pages
-In your DNS management dashboard (e.g., via Cloudflare, FreeDNS, or your DNS provider's nameservers):
+## 8. Cloudflare Pages Deployment & Custom Domain Setup
 
-1. **Apex Domain (`dralirain.com.np`):**
-   Add four `A` records pointing to GitHub Pages IP addresses:
-   - `185.199.108.153`
-   - `185.199.109.153`
-   - `185.199.110.153`
-   - `185.199.111.153`
+Deploying via **Cloudflare Pages** provides fast edge delivery and seamless SPA routing.
 
-2. **Subdomain (`www.dralirain.com.np`):**
-   Add a `CNAME` record:
-   - Name: `www`
-   - Target: `<your-github-username>.github.io`
+### Step 1: Connect to Cloudflare Pages
+1. Push your repository to GitHub.
+2. In Cloudflare Dashboard -> **Workers & Pages** -> **Create application** -> **Pages** -> **Connect to Git**.
+3. Select your repository (`dr-ali-haidar-portfolio`) and configure build settings:
+   - **Framework preset:** Vite
+   - **Build command:** `npm run build`
+   - **Build output directory:** `dist`
 
-### Step 3: CNAME File
-The file `public/CNAME` in this repository already contains:
-```
-dralirain.com.np
-```
-*(If your approved domain differs, update this single line to match your exact domain).*
+### Step 2: Configure Environment Variables in Cloudflare Pages
+Add the following environment variables in Cloudflare Pages settings:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+- `VITE_DOCTOR_EMAIL` (`contact@alihaidarrain.com.np`)
+- `VITE_SITE_URL` (`https://alihaidarrain.com.np`)
 
----
-
-## 9. GitHub Actions & GitHub Pages Deployment
-
-### Step 1: Initialize Git and Push to GitHub
-1. Create a new empty repository on [GitHub](https://github.com/new), for example: `dr-ali-haidar-portfolio`.
-2. Push this codebase to your GitHub repository:
-   ```bash
-   git add .
-   git commit -m "Initial commit: Production Doctor Portfolio for Dr. Ali Haidar Rain"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/dr-ali-haidar-portfolio.git
-   git push -u origin main
-   ```
-
-### Step 2: Configure GitHub Repository Secrets
-1. In your GitHub repository, navigate to **Settings** -> **Secrets and variables** -> **Actions**.
-2. Click **New repository secret** and add the following keys:
-   - `VITE_SUPABASE_URL`: Your Supabase Project URL
-   - `VITE_SUPABASE_ANON_KEY`: Your Supabase Anon Public Key
-   - `VITE_EMAILJS_SERVICE_ID`: (Optional) Your EmailJS Service ID
-   - `VITE_EMAILJS_TEMPLATE_ID`: (Optional) Your EmailJS Template ID
-   - `VITE_EMAILJS_PUBLIC_KEY`: (Optional) Your EmailJS Public Key
-   - `VITE_DOCTOR_EMAIL`: `contact@dralirain.com.np`
-   - `VITE_SITE_URL`: `https://dralirain.com.np`
-
-### Step 3: Enable GitHub Pages
-1. Go to **Settings** -> **Pages**.
-2. Under **Build and deployment** -> **Source**, select **GitHub Actions**.
-3. Under **Custom domain**, enter `dralirain.com.np` and click **Save**.
-4. Check **Enforce HTTPS** (this becomes available once DNS records have propagated and GitHub provisions the free Let's Encrypt SSL certificate).
-
-### Step 4: Automatic Deployment
-Every time you push changes to the `main` branch, the GitHub Actions workflow (`.github/workflows/deploy.yml`) will automatically:
-1. Checkout the repository
-2. Install dependencies with `npm ci`
-3. Inject the production secrets
-4. Run `npm run build`
-5. Deploy the bundle directly to GitHub Pages.
+### Step 3: Add Custom Domain (`alihaidarrain.com.np`)
+1. In your Cloudflare Pages project, navigate to **Custom domains** -> **Set up a custom domain**.
+2. Enter `alihaidarrain.com.np` and follow the prompts to automatically update DNS records and provision SSL certificates.
 
 ---
 

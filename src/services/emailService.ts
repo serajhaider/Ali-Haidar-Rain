@@ -4,7 +4,7 @@ import { AppointmentInput, ContactMessageInput } from '../types';
 const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-const doctorEmail = import.meta.env.VITE_DOCTOR_EMAIL || 'contact@dralirain.com.np';
+const doctorEmail = import.meta.env.VITE_DOCTOR_EMAIL || 'contact@alihaidarrain.com.np';
 const resendApiKey = import.meta.env.VITE_RESEND_API_KEY || '';
 
 export const isEmailJSConfigured = (): boolean => {
@@ -174,7 +174,7 @@ export const sendOtpEmail = async (
           Authorization: `Bearer ${resendApiKey}`,
         },
         body: JSON.stringify({
-          from: 'Dr. Ali Haidar Rain Portal <auth@dralirain.com.np>',
+          from: 'Dr. Ali Haidar Rain Portal <auth@alihaidarrain.com.np>',
           to: [email],
           subject: `${code} is your Dr. Ali Haidar Rain verification code`,
           html: getOtpEmailHtml(code, email),
