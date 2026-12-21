@@ -102,15 +102,7 @@ export const AuthCallbackPage: React.FC = () => {
   }, [navigate, setSessionProfile]);
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#0f172a',
-      }}
-    >
+    <div className="auth-callback">
       <LoadingSpinner message={statusMessage} />
     </div>
   );
