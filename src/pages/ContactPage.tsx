@@ -10,8 +10,6 @@ import {
   AlertCircle,
   Calendar,
   MessageSquare,
-  Shield,
-  HelpCircle,
 } from 'lucide-react';
 import { DOCTOR_INFO } from '../lib/constants';
 import { ContactMessageInput } from '../types';
@@ -90,7 +88,7 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <main style={{ paddingBottom: '5rem' }}>
+    <main>
       {/* Header Banner */}
       <section className="page-hero">
         <div className="container">
@@ -99,8 +97,8 @@ export const ContactPage: React.FC = () => {
               <MessageSquare size={16} />
               Doctor's Desk
             </div>
-            <h1 style={{ marginBottom: '1rem' }}>Contact & Communications</h1>
-            <p style={{ fontSize: '1.15rem', color: 'var(--navy-600)', lineHeight: 1.7 }}>
+            <h1 style={{ marginBottom: '1rem' }}>Contact &amp; Communications</h1>
+            <p className="page-hero-lead">
               Have questions regarding health education, professional medical inquiries, or clinic locations? Send an official message or review contact channels below.
             </p>
           </div>
@@ -114,34 +112,12 @@ export const ContactPage: React.FC = () => {
             {/* Left: Contact Form */}
             <div>
               {submitted ? (
-                <div
-                  className="card"
-                  style={{
-                    backgroundColor: 'var(--accent-50)',
-                    borderColor: 'var(--accent-200)',
-                    padding: '3rem 2rem',
-                    textAlign: 'center',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '64px',
-                      height: '64px',
-                      borderRadius: '50%',
-                      backgroundColor: 'var(--accent-500)',
-                      color: 'var(--surface-white)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      margin: '0 auto 1.5rem auto',
-                    }}
-                  >
+                <div className="card success-card">
+                  <div className="success-icon">
                     <CheckCircle2 size={36} />
                   </div>
-                  <h2 style={{ color: 'var(--accent-800)', fontSize: '1.75rem', marginBottom: '0.75rem' }}>
-                    Message Sent Successfully
-                  </h2>
-                  <p style={{ color: 'var(--accent-700)', fontSize: '1.05rem', lineHeight: 1.6, marginBottom: '2rem' }}>
+                  <h2>Message Sent Successfully</h2>
+                  <p>
                     Thank you for reaching out. Dr. Ali Haidar's desk has received your communication and will reply as soon as clinical duties permit.
                   </p>
                   <button
@@ -155,14 +131,13 @@ export const ContactPage: React.FC = () => {
               ) : (
                 <form
                   onSubmit={handleSubmit}
-                  className="card"
-                  style={{ padding: '2.5rem' }}
+                  className="card form-card"
                   noValidate
                 >
-                  <h2 style={{ fontSize: '1.4rem', color: 'var(--navy-900)', marginBottom: '0.5rem' }}>
+                  <h2 className="form-card-title">
                     Send a Direct Message
                   </h2>
-                  <p style={{ fontSize: '0.9rem', color: 'var(--navy-600)', marginBottom: '1.75rem' }}>
+                  <p className="form-card-intro">
                     Fill out this form for general inquiries or professional correspondence.
                   </p>
 
@@ -190,7 +165,7 @@ export const ContactPage: React.FC = () => {
                     {errors.name && <span className="form-error">{errors.name}</span>}
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+                  <div className="field-grid">
                     <div className="form-group">
                       <label htmlFor="email" className="form-label">
                         Email Address <span className="required">*</span>
@@ -261,8 +236,7 @@ export const ContactPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="btn btn-primary btn-lg"
-                    style={{ width: '100%', justifyContent: 'center' }}
+                    className="btn btn-primary btn-lg btn-block"
                   >
                     <Send size={18} />
                     <span>{submitting ? 'Transmitting...' : 'Send Message'}</span>
@@ -273,123 +247,59 @@ export const ContactPage: React.FC = () => {
 
             {/* Right: Contact Information & Placeholders */}
             <div>
-              <div
-                className="card"
-                style={{
-                  padding: '2.25rem',
-                  marginBottom: '2rem',
-                }}
-              >
-                <h3 style={{ fontSize: '1.3rem', color: 'var(--navy-900)', marginBottom: '1.25rem' }}>
-                  Direct Contact Details
-                </h3>
+              <div className="card contact-info-card">
+                <h3>Direct Contact Details</h3>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                    <div
-                      style={{
-                        width: '44px',
-                        height: '44px',
-                        borderRadius: 'var(--radius-lg)',
-                        backgroundColor: 'var(--primary-100)',
-                        color: 'var(--primary-700)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <Mail size={22} />
+                <div className="contact-list">
+                  <div className="contact-item">
+                    <div className="contact-icon">
+                      <Mail size={21} />
                     </div>
-                    <div>
-                      <div style={{ fontSize: '0.825rem', color: 'var(--navy-500)', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600 }}>
-                        Official Email
-                      </div>
+                    <div className="contact-item-body">
+                      <div className="contact-label">Official Email</div>
                       <a
                         href={`mailto:${DOCTOR_INFO.emailPlaceholder}`}
-                        style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--primary-700)' }}
+                        className="contact-value"
                       >
                         {DOCTOR_INFO.emailPlaceholder}
                       </a>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                    <div
-                      style={{
-                        width: '44px',
-                        height: '44px',
-                        borderRadius: 'var(--radius-lg)',
-                        backgroundColor: 'var(--primary-100)',
-                        color: 'var(--primary-700)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <Phone size={22} />
+                  <div className="contact-item">
+                    <div className="contact-icon">
+                      <Phone size={21} />
                     </div>
-                    <div>
-                      <div style={{ fontSize: '0.825rem', color: 'var(--navy-500)', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600 }}>
-                        Official Phone
-                      </div>
-                      <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--navy-800)' }}>
+                    <div className="contact-item-body">
+                      <div className="contact-label">Official Phone</div>
+                      <div className="contact-value">
                         <span className="placeholder-tag">{DOCTOR_INFO.phonePlaceholder}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                    <div
-                      style={{
-                        width: '44px',
-                        height: '44px',
-                        borderRadius: 'var(--radius-lg)',
-                        backgroundColor: 'var(--primary-100)',
-                        color: 'var(--primary-700)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <MapPin size={22} />
+                  <div className="contact-item">
+                    <div className="contact-icon">
+                      <MapPin size={21} />
                     </div>
-                    <div>
-                      <div style={{ fontSize: '0.825rem', color: 'var(--navy-500)', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600 }}>
-                        Location & Country
-                      </div>
-                      <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--navy-800)' }}>
+                    <div className="contact-item-body">
+                      <div className="contact-label">Location &amp; Country</div>
+                      <div className="contact-value">
                         {DOCTOR_INFO.country}
                       </div>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--navy-600)', marginTop: '0.2rem' }}>
+                      <div className="contact-sub">
                         <span style={{ fontWeight: 600, color: 'var(--navy-700)' }}>{DOCTOR_INFO.clinicAddressPlaceholder}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                    <div
-                      style={{
-                        width: '44px',
-                        height: '44px',
-                        borderRadius: 'var(--radius-lg)',
-                        backgroundColor: 'var(--primary-100)',
-                        color: 'var(--primary-700)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <Clock size={22} />
+                  <div className="contact-item">
+                    <div className="contact-icon">
+                      <Clock size={21} />
                     </div>
-                    <div>
-                      <div style={{ fontSize: '0.825rem', color: 'var(--navy-500)', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600 }}>
-                        Consultation Timings
-                      </div>
-                      <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--navy-800)' }}>
+                    <div className="contact-item-body">
+                      <div className="contact-label">Consultation Timings</div>
+                      <div className="contact-value">
                         {DOCTOR_INFO.consultationHoursPlaceholder}
                       </div>
                     </div>
@@ -398,29 +308,12 @@ export const ContactPage: React.FC = () => {
               </div>
 
               {/* Appointment CTA Side Card */}
-              <div
-                style={{
-                  background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                  borderRadius: 'var(--radius-xl)',
-                  padding: '2rem',
-                  color: '#ffffff',
-                }}
-              >
-                <h4 style={{ fontSize: '1.2rem', color: '#ffffff', marginBottom: '0.5rem' }}>
-                  Need an Appointment Enquiry?
-                </h4>
-                <p style={{ color: '#e0effe', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '1.25rem' }}>
+              <div className="contact-cta-card">
+                <h4>Need an Appointment Enquiry?</h4>
+                <p>
                   If you are seeking to book a consultation slot, please use our dedicated appointment enquiry form for priority scheduling.
                 </p>
-                <Link
-                  to="/appointment"
-                  className="btn"
-                  style={{
-                    backgroundColor: '#ffffff',
-                    color: 'var(--primary-800)',
-                    fontWeight: 700,
-                  }}
-                >
+                <Link to="/appointment" className="btn btn-on-dark">
                   <Calendar size={18} />
                   <span>Go to Appointment Form</span>
                 </Link>
@@ -433,4 +326,3 @@ export const ContactPage: React.FC = () => {
     </main>
   );
 };
-

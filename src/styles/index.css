@@ -2539,6 +2539,361 @@ textarea {
 }
 
 /* ==============================================================================
+   15e. Contact & appointment pages
+   ============================================================================== */
+.form-card {
+  padding: clamp(1.4rem, 3.6vw, 2.5rem);
+}
+
+.form-card-title {
+  font-size: 1.4rem;
+  color: var(--navy-900);
+  margin-bottom: 0.5rem;
+}
+
+.form-card-intro {
+  font-size: 0.9rem;
+  color: var(--navy-600);
+  margin-bottom: 1.75rem;
+  line-height: 1.65;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0 1rem;
+}
+
+.btn-block {
+  width: 100%;
+  justify-content: center;
+}
+
+.success-card {
+  background: linear-gradient(160deg, var(--success-50) 0%, var(--surface-white) 85%);
+  border-color: var(--success-100);
+  padding: clamp(2rem, 5vw, 3rem) clamp(1.25rem, 4vw, 2rem);
+  text-align: center;
+}
+
+.success-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--success-600);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem auto;
+  box-shadow: 0 12px 24px -10px rgba(21, 128, 61, 0.55);
+}
+
+.success-card h2 {
+  color: var(--navy-900);
+  font-size: clamp(1.5rem, 3vw, 1.75rem);
+  margin-bottom: 0.75rem;
+}
+
+.success-card p {
+  color: var(--navy-600);
+  font-size: 1.03rem;
+  line-height: 1.65;
+  margin-bottom: 1.75rem;
+  max-width: 36rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.success-note {
+  background-color: rgba(255, 255, 255, 0.75);
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  font-size: 0.875rem;
+  color: var(--navy-700);
+  line-height: 1.6;
+  margin-bottom: 1.75rem;
+  border: 1px solid var(--success-100);
+  text-align: left;
+}
+
+.contact-info-card {
+  padding: clamp(1.4rem, 3vw, 2.25rem);
+  margin-bottom: 2rem;
+}
+
+.contact-info-card h3 {
+  font-size: 1.3rem;
+  color: var(--navy-900);
+  margin-bottom: 1.35rem;
+}
+
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.45rem;
+}
+
+.contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.contact-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
+  background-color: var(--primary-50);
+  border: 1px solid var(--primary-100);
+  color: var(--primary-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.contact-item-body {
+  min-width: 0;
+}
+
+.contact-label {
+  font-size: 0.72rem;
+  color: var(--navy-500);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.contact-value {
+  font-size: 0.97rem;
+  font-weight: 600;
+  color: var(--navy-900);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+a.contact-value {
+  color: var(--primary-700);
+}
+
+a.contact-value:hover {
+  color: var(--primary-900);
+}
+
+.contact-sub {
+  font-size: 0.85rem;
+  color: var(--navy-600);
+  margin-top: 0.2rem;
+  line-height: 1.55;
+}
+
+.contact-cta-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--gradient-cta);
+  border-radius: var(--radius-2xl);
+  padding: clamp(1.5rem, 3vw, 2rem);
+  color: #ffffff;
+  box-shadow: var(--shadow-lg);
+}
+
+.contact-cta-card::before {
+  content: '';
+  position: absolute;
+  top: -90px;
+  right: -70px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 139, 28, 0.30) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.contact-cta-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.contact-cta-card h4 {
+  font-size: 1.2rem;
+  color: #ffffff;
+  margin-bottom: 0.5rem;
+}
+
+.contact-cta-card p {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  margin-bottom: 1.25rem;
+}
+
+.appointment-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  gap: 2.5rem 3.25rem;
+  align-items: start;
+}
+
+.appointment-side > * + * {
+  margin-top: 1.6rem;
+}
+
+.privacy-note {
+  background-color: var(--surface-muted);
+  border: 1px solid var(--navy-200);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 1rem;
+  font-size: 0.82rem;
+  color: var(--navy-600);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  line-height: 1.6;
+}
+
+.privacy-note svg {
+  color: var(--primary-600);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.privacy-note strong {
+  color: var(--navy-900);
+}
+
+.guidelines-card {
+  background: linear-gradient(160deg, var(--primary-50) 0%, var(--surface-white) 80%);
+  border-color: var(--primary-100);
+  padding: clamp(1.4rem, 3vw, 2rem);
+}
+
+.guidelines-card h3 {
+  font-size: 1.25rem;
+  color: var(--navy-900);
+  margin-bottom: 1.1rem;
+}
+
+.guidelines-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.guideline-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.9rem;
+  color: var(--navy-700);
+  line-height: 1.65;
+}
+
+.guideline-item svg {
+  color: var(--primary-700);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.guideline-item strong {
+  color: var(--navy-900);
+}
+
+.hours-card {
+  padding: clamp(1.4rem, 3vw, 2rem);
+}
+
+.hours-card h3 {
+  font-size: 1.15rem;
+  color: var(--navy-900);
+  margin-bottom: 1.1rem;
+}
+
+.hours-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.hours-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--navy-200);
+}
+
+.hours-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.hours-row .hours-day {
+  color: var(--navy-600);
+}
+
+.hours-row .hours-time {
+  color: var(--navy-900);
+  font-weight: 700;
+  text-align: right;
+}
+
+.hours-row .hours-time--closed {
+  color: var(--status-pending);
+  font-weight: 600;
+}
+
+.emergency-box {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1rem;
+  background-color: rgba(180, 35, 24, 0.06);
+  border: 1px solid rgba(180, 35, 24, 0.22);
+  border-radius: var(--radius-lg);
+  font-size: 0.83rem;
+  line-height: 1.6;
+  color: var(--status-cancelled);
+}
+
+.emergency-box strong {
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .appointment-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-card {
+    padding: 1.35rem 1.15rem;
+  }
+
+  .contact-item {
+    gap: 0.8rem;
+  }
+
+  .hours-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hours-row .hours-time {
+    text-align: left;
+  }
+}
+
+/* ==============================================================================
    16. Responsive
    ============================================================================== */
 @media (min-width: 1440px) {
