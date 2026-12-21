@@ -33,61 +33,23 @@ export const QuickStats: React.FC = () => {
   ];
 
   return (
-    <section
-      style={{
-        paddingTop: '2.5rem',
-        paddingBottom: '2.5rem',
-        backgroundColor: '#ffffff',
-        borderBottom: '1px solid var(--navy-200)',
-      }}
-    >
+    <section className="stats-section">
       <div className="container">
         <div className="stats-grid">
           {stats.map((item, idx) => {
             const Icon = item.icon;
             return (
               <Reveal key={idx} delay={idx * 0.06}>
-              <TiltCard
-                className="card stat-card"
-                style={{
-                  backgroundColor: 'var(--glass-bg-strong)',
-                }}
-              >
-                <div
-                  style={{
-                    width: '52px',
-                    height: '52px',
-                    borderRadius: 'var(--radius-lg)',
-                    backgroundColor: 'var(--primary-100)',
-                    color: 'var(--primary-700)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <Icon size={26} />
-                </div>
-                <div>
-                  <div
-                    style={{
-                      fontFamily: 'var(--font-heading)',
-                      fontSize: '1.35rem',
-                      fontWeight: 800,
-                      color: 'var(--navy-900)',
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {item.value}
+                <TiltCard className="card stat-card">
+                  <div className="stat-icon">
+                    <Icon size={24} />
                   </div>
-                  <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--primary-700)', marginTop: '0.15rem' }}>
-                    {item.label}
+                  <div className="stat-body">
+                    <div className="stat-value">{item.value}</div>
+                    <div className="stat-label">{item.label}</div>
+                    <div className="stat-sub">{item.subtitle}</div>
                   </div>
-                  <div style={{ fontSize: '0.785rem', color: 'var(--navy-500)', marginTop: '0.15rem' }}>
-                    {item.subtitle}
-                  </div>
-                </div>
-              </TiltCard>
+                </TiltCard>
               </Reveal>
             );
           })}
@@ -96,4 +58,3 @@ export const QuickStats: React.FC = () => {
     </section>
   );
 };
-

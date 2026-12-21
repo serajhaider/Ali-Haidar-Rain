@@ -4,7 +4,7 @@ import { DoctorPhoto } from '../common/DoctorPhoto';
 
 export const HeroVisual: React.FC = () => {
   return (
-    <div className="hero-visual" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+    <div className="hero-visual">
       <div className="hero-photo">
         <DoctorPhoto
           size="hero"
@@ -15,4 +15,3 @@ export const HeroVisual: React.FC = () => {
     </div>
   );
 };
-

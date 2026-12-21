@@ -18,29 +18,29 @@ export const AboutPreview: React.FC = () => {
             <h2 className="section-title">
               Dedicated Medical Practitioner Serving Patients in Nepal
             </h2>
-            <p style={{ fontSize: '1.05rem', lineHeight: 1.7, marginBottom: '1.25rem' }}>
+            <p className="about-lead">
               <strong>{DOCTOR_INFO.name}</strong> completed his Bachelor of Medicine, Bachelor of Surgery (<strong>{DOCTOR_INFO.qualification}</strong>) from <strong>{DOCTOR_INFO.medicalCollege}</strong>, one of Nepal's established medical teaching institutions.
             </p>
-            <p style={{ lineHeight: 1.7, marginBottom: '1.75rem', color: 'var(--navy-600)' }}>
+            <p className="callout-panel about-callout">
               Over <strong>2 years of comprehensive clinical experience</strong>, Dr. Ali has focused on acute and preventive clinical care, thorough diagnostic evaluations, and fostering open dialogue with patients and families.
             </p>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '2rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <CheckCircle size={18} color="var(--emerald-600)" />
-                <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>Evidence-Based Practice</span>
+            <div className="check-list">
+              <div className="check-item">
+                <CheckCircle size={18} />
+                <span>Evidence-Based Practice</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <CheckCircle size={18} color="var(--emerald-600)" />
-                <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>Patient Education</span>
+              <div className="check-item">
+                <CheckCircle size={18} />
+                <span>Patient Education</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <CheckCircle size={18} color="var(--emerald-600)" />
-                <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>Preventive Screening</span>
+              <div className="check-item">
+                <CheckCircle size={18} />
+                <span>Preventive Screening</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <CheckCircle size={18} color="var(--emerald-600)" />
-                <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>Empathetic Care</span>
+              <div className="check-item">
+                <CheckCircle size={18} />
+                <span>Empathetic Care</span>
               </div>
             </div>
 
@@ -53,14 +53,10 @@ export const AboutPreview: React.FC = () => {
           <div className="value-stack">
             {CLINICAL_VALUES.slice(0, 3).map((val, idx) => (
               <Reveal key={idx} delay={0.08 * idx}>
-              <TiltCard className="card card-interactive" style={{ padding: '1.5rem' }}>
-                <h3 style={{ fontSize: '1.15rem', marginBottom: '0.4rem', color: 'var(--navy-900)' }}>
-                  {val.title}
-                </h3>
-                <p style={{ fontSize: '0.9rem', color: 'var(--navy-600)', marginBottom: 0 }}>
-                  {val.description}
-                </p>
-              </TiltCard>
+                <TiltCard className="card card-interactive value-card">
+                  <h3>{val.title}</h3>
+                  <p>{val.description}</p>
+                </TiltCard>
               </Reveal>
             ))}
           </div>
@@ -69,4 +65,3 @@ export const AboutPreview: React.FC = () => {
     </section>
   );
 };
-

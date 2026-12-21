@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Stethoscope, User } from 'lucide-react';
+import { Stethoscope } from 'lucide-react';
 import { DOCTOR_INFO } from '../../lib/constants';
 
 interface DoctorPhotoProps {
@@ -47,29 +47,16 @@ export const DoctorPhoto: React.FC<DoctorPhotoProps> = ({
         />
       ) : (
         <div className="doctor-fallback-avatar">
-          <div
-            style={{
-              width: '64px',
-              height: '64px',
-              borderRadius: '50%',
-              backgroundColor: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: '1rem',
-              color: '#0284c7',
-              boxShadow: '0 4px 6px rgba(0,0,0,0.05)',
-            }}
-          >
+          <div className="doctor-fallback-icon">
             <Stethoscope size={32} />
           </div>
-          <strong style={{ fontSize: '1.1rem', color: '#0f172a' }}>
+          <strong className="doctor-fallback-name">
             {DOCTOR_INFO.name}
           </strong>
-          <span style={{ fontSize: '0.875rem', color: '#0369a1', marginTop: '0.25rem' }}>
+          <span className="doctor-fallback-qual">
             {DOCTOR_INFO.qualification}
           </span>
-          <span style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.2rem' }}>
+          <span className="doctor-fallback-college">
             {DOCTOR_INFO.medicalCollege}
           </span>
         </div>
@@ -81,10 +68,10 @@ export const DoctorPhoto: React.FC<DoctorPhotoProps> = ({
             <Stethoscope size={22} />
           </div>
           <div>
-            <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#0284c7', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <div className="doctor-badge-label">
               Verified Medical Doctor
             </div>
-            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f172a' }}>
+            <div className="doctor-badge-text">
               {badgeText}
             </div>
           </div>
@@ -93,4 +80,3 @@ export const DoctorPhoto: React.FC<DoctorPhotoProps> = ({
     </div>
   );
 };
-
