@@ -1,64 +1,84 @@
 :root {
-  /* Brand Medical Blue Palette - Modern Vivid Blue */
-  --primary-50: #eff6ff;
-  --primary-100: #dbeafe;
-  --primary-200: #bfdbfe;
-  --primary-300: #93c5fd;
-  --primary-400: #60a5fa;
-  --primary-500: #3b82f6;
-  --primary-600: #2563eb;  /* Main Brand Blue */
-  --primary-700: #1d4ed8;
-  --primary-800: #1e40af;
-  --primary-900: #1e3a8a;
+  /* ==========================================================================
+     SAPPHIRE & BRASS — Premium Medical Palette
+     Primary: deep sapphire cobalt · Accent: burnished brass
+     Neutrals: warm stone (deliberately low-saturation so sapphire reads
+     clearly as the action colour against charcoal-taupe body text)
+     ========================================================================== */
 
-  /* Clinical Teal Accents */
-  --accent-50: #f0fdfa;
-  --accent-100: #ccfbf1;
-  --accent-200: #99f6e4;
-  --accent-300: #5eead4;
-  --accent-400: #2dd4bf;
-  --accent-500: #14b8a6;
-  --accent-600: #0f766e;  /* Accessible Clinical Teal */
-  --accent-700: #115e59;
-  --accent-800: #134e4a;
-  --accent-900: #103e3a;
+  /* Primary — Sapphire Cobalt (action, links, key surfaces) */
+  --primary-50: #eef3ff;
+  --primary-100: #dce6ff;
+  --primary-200: #bfd0ff;
+  --primary-300: #93b0ff;
+  --primary-400: #6187fb;
+  --primary-500: #3d63f0;
+  --primary-600: #2648d6;  /* Main Brand Sapphire */
+  --primary-700: #1e3ab5;
+  --primary-800: #1a318f;
+  --primary-900: #182b6f;
 
-  /* Refreshed Cool Steel Gray / Navy System */
-  --navy-950: #030712;
-  --navy-900: #111827;  /* Main dark heading color */
-  --navy-800: #1f2937;  /* Body typography / subheadings */
-  --navy-700: #374151;  /* Secondary text */
-  --navy-600: #4b5563;  /* Muted text */
-  --navy-500: #6b7280;
-  --navy-400: #9ca3af;
-  --navy-300: #d1d5db;
-  --navy-200: #e5e7eb;  /* Border color */
-  --navy-100: #f3f4f6;  /* Card surface */
-  --navy-50: #f9fafb;   /* Page background */
+  /* Accent — Burnished Brass (eyebrows, highlights, editorial detail) */
+  --accent-50: #fdf8ec;
+  --accent-100: #f9edd0;
+  --accent-200: #f2dca1;
+  --accent-300: #e8c46a;
+  --accent-400: #dca83c;
+  --accent-500: #c98b1c;
+  --accent-600: #9a6210;  /* Accessible Brass on white */
+  --accent-700: #7c4e0e;
+  --accent-800: #613c0f;
+  --accent-900: #4c2f0f;
+
+  /* Navy / Neutral — Warm Stone */
+  --navy-950: #0f0d0b;
+  --navy-900: #1c1916;  /* Main dark heading color */
+  --navy-800: #2e2a25;  /* Body typography / subheadings */
+  --navy-700: #453f38;  /* Secondary text */
+  --navy-600: #5c554c;  /* Muted text */
+  --navy-500: #756d62;
+  --navy-400: #a9a196;
+  --navy-300: #d4cec4;
+  --navy-200: #e7e3dc;  /* Border color */
+  --navy-100: #f4f2ee;  /* Card / muted surface */
+  --navy-50: #faf9f7;   /* Page background */
 
   /* Neutral Surface Colors */
   --surface-white: #ffffff;
   --surface-card: #ffffff;
-  --surface-muted: #f9fafb;
-  --surface-tint: #eff6ff;
+  --surface-muted: #f7f5f1;
+  --surface-tint: #f3f6ff;
 
-  /* Status Colors - Updated for consistency */
-  --status-pending: #d97706;
+  /* Success (used by check icons across the site) */
+  --success-50: #f0fdf4;
+  --success-100: #dcfce7;
+  --success-600: #15803d;
+  --emerald-600: #15803d; /* legacy alias kept for older references */
+
+  /* Status Colors — harmonised with Sapphire primary */
+  --status-pending: #b45309;
   --status-pending-bg: #fef3c7;
-  --status-confirmed: #2563eb;
-  --status-confirmed-bg: #eff6ff;
-  --status-completed: #059669;
-  --status-completed-bg: #d1fae5;
-  --status-cancelled: #dc2626;
-  --status-cancelled-bg: #fee2e2;
+  --status-confirmed: #2648d6;
+  --status-confirmed-bg: #e7ecff;
+  --status-completed: #15803d;
+  --status-completed-bg: #dcfce7;
+  --status-cancelled: #b42318;
+  --status-cancelled-bg: #fee4e2;
+  --status-cancelled-hover: #8f1c13;
 
-  /* Shadows - Updated with Navy-900 (17, 24, 39) */
-  --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.05);
-  --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.1), 0 1px 2px rgba(17, 24, 39, 0.06);
-  --shadow-md: 0 4px 6px -1px rgba(17, 24, 39, 0.1), 0 2px 4px -2px rgba(17, 24, 39, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(17, 24, 39, 0.1), 0 4px 6px -4px rgba(17, 24, 39, 0.05);
-  --shadow-xl: 0 20px 25px -5px rgba(17, 24, 39, 0.1), 0 8px 10px -6px rgba(17, 24, 39, 0.05);
-  --shadow-portrait: 0 20px 30px -10px rgba(37, 99, 235, 0.15), 0 10px 15px -5px rgba(17, 24, 39, 0.1);
+  /* Shadows — warm ink base with sapphire-tinted lift */
+  --shadow-xs: 0 1px 2px rgba(28, 25, 22, 0.05);
+  --shadow-sm: 0 1px 3px rgba(28, 25, 22, 0.09), 0 1px 2px rgba(28, 25, 22, 0.05);
+  --shadow-md: 0 4px 8px -2px rgba(28, 25, 22, 0.09), 0 2px 4px -2px rgba(28, 25, 22, 0.05);
+  --shadow-lg: 0 12px 20px -6px rgba(28, 25, 22, 0.10), 0 4px 8px -4px rgba(28, 25, 22, 0.05);
+  --shadow-xl: 0 24px 36px -10px rgba(28, 25, 22, 0.13), 0 10px 14px -8px rgba(28, 25, 22, 0.06);
+  --shadow-portrait: 0 24px 36px -12px rgba(38, 72, 214, 0.20), 0 12px 18px -8px rgba(28, 25, 22, 0.12);
+  --shadow-lift: 0 18px 34px -14px rgba(28, 25, 22, 0.16), 0 10px 18px -10px rgba(38, 72, 214, 0.18);
+  --shadow-glass: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  /* Layered card elevation (thin border + multi-step shadow) */
+  --shadow-card: 0 1px 2px rgba(28, 25, 22, 0.04), 0 8px 20px -10px rgba(28, 25, 22, 0.10), 0 20px 32px -22px rgba(38, 72, 214, 0.16);
+  --shadow-card-hover: 0 2px 4px rgba(28, 25, 22, 0.05), 0 14px 28px -12px rgba(28, 25, 22, 0.13), 0 26px 40px -24px rgba(38, 72, 214, 0.24);
 
   /* Border Radii */
   --radius-sm: 0.375rem;
@@ -78,15 +98,35 @@
   --transition-fast: 0.15s ease;
   --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* Glass & elevation */
-  --glass-bg: rgba(255, 255, 255, 0.8);
-  --glass-bg-strong: rgba(255, 255, 255, 0.9);
-  --glass-border: rgba(229, 231, 235, 0.7);
-  --glass-border-tint: rgba(191, 219, 254, 0.5);
-  --shadow-lift: 0 16px 32px -14px rgba(17, 24, 39, 0.14), 0 8px 16px -10px rgba(37, 99, 235, 0.16);
-  --shadow-glass: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  --gradient-hero: linear-gradient(165deg, #eff6ff 0%, #ffffff 62%, #f0fdfa 100%);
-  --gradient-page: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
-  --gradient-canvas: radial-gradient(circle at 62% 42%, #bfdbfe 0%, rgba(239, 246, 255, 0.2) 46%, transparent 72%);
-}
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
 
+  /* Focus ring & overlay */
+  --focus-ring: 0 0 0 3px rgba(38, 72, 214, 0.28);
+  --focus-ring-accent: 0 0 0 3px rgba(201, 139, 28, 0.32);
+  --overlay-scrim: rgba(12, 10, 9, 0.62);
+
+  /* Glass & elevation */
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-bg-strong: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(231, 227, 220, 0.85);
+  --glass-border-tint: rgba(191, 208, 255, 0.55);
+
+  /* Gradients — derived from Sapphire & Brass */
+  --gradient-hero: linear-gradient(165deg, #eef3ff 0%, #ffffff 58%, #fdf8ec 100%);
+  --gradient-page: linear-gradient(180deg, #eef3ff 0%, #ffffff 100%);
+  --gradient-cta: linear-gradient(130deg, #182b6f 0%, #1e3ab5 48%, #2648d6 100%);
+  --gradient-brass: linear-gradient(135deg, #e8c46a 0%, #c98b1c 100%);
+  --gradient-canvas: radial-gradient(circle at 62% 42%, #bfd0ff 0%, rgba(238, 243, 255, 0.2) 46%, transparent 72%);
+}
