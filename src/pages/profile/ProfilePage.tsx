@@ -6,7 +6,6 @@ import {
   Phone,
   Calendar,
   MapPin,
-  FileText,
   Camera,
   CheckCircle,
   AlertCircle,
@@ -14,7 +13,6 @@ import {
   Save,
   LogOut,
   ShieldCheck,
-  ExternalLink,
   ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
@@ -168,29 +166,18 @@ export const ProfilePage: React.FC = () => {
   };
 
   return (
-    <div style={{ backgroundColor: '#f8fafc', minHeight: 'calc(100vh - 80px)', padding: '2.5rem 1.5rem' }}>
-      <div style={{ maxWidth: '960px', margin: '0 auto' }}>
+    <main className="profile-page">
+      <div className="container profile-container">
         {/* Top welcome banner */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '1rem',
-            marginBottom: '2rem',
-          }}
-        >
-          <div>
-            <h1 style={{ fontSize: '1.85rem', color: 'var(--navy-900)', fontWeight: 800 }}>
-              User Profile & Settings
-            </h1>
-            <p style={{ color: 'var(--navy-600)', fontSize: '0.95rem' }}>
+        <div className="profile-head">
+          <div className="profile-head-copy">
+            <h1 className="profile-title">User Profile &amp; Settings</h1>
+            <p className="profile-subtitle">
               Manage your personal information, consultation records, and account credentials.
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+          <div className="profile-head-actions">
             {isAdmin && (
               <Link to="/admin" className="btn btn-primary btn-sm">
                 <ShieldCheck size={16} />
@@ -200,8 +187,7 @@ export const ProfilePage: React.FC = () => {
             <button
               type="button"
               onClick={handleSignOut}
-              className="btn btn-secondary btn-sm"
-              style={{ color: '#dc2626' }}
+              className="btn btn-secondary btn-sm profile-signout"
             >
               <LogOut size={16} />
               <span>Sign Out</span>
@@ -211,113 +197,47 @@ export const ProfilePage: React.FC = () => {
 
         {/* Success message */}
         {successMessage && (
-          <div
-            className="alert alert-success"
-            style={{
-              marginBottom: '1.5rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.75rem',
-              padding: '1rem 1.25rem',
-              borderRadius: 'var(--radius-lg)',
-            }}
-          >
-            <CheckCircle size={20} style={{ flexShrink: 0 }} />
-            <span style={{ fontSize: '0.95rem', fontWeight: 500 }}>{successMessage}</span>
+          <div className="alert alert-success profile-alert">
+            <CheckCircle size={20} />
+            <span>{successMessage}</span>
           </div>
         )}
 
         {/* Server error */}
         {serverError && (
-          <div
-            className="alert alert-error"
-            style={{
-              marginBottom: '1.5rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.75rem',
-              padding: '1rem 1.25rem',
-              borderRadius: 'var(--radius-lg)',
-            }}
-          >
-            <AlertCircle size={20} style={{ flexShrink: 0 }} />
-            <span style={{ fontSize: '0.95rem' }}>{serverError}</span>
+          <div className="alert alert-error profile-alert">
+            <AlertCircle size={20} />
+            <span>{serverError}</span>
           </div>
         )}
 
         {/* Two Column Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
+        <div className="profile-grid">
           {/* Left: Summary Profile Card */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <div
-              className="card"
-              style={{
-                padding: '2rem',
-                backgroundColor: '#ffffff',
-                borderRadius: 'var(--radius-2xl)',
-                border: '1px solid var(--navy-200)',
-                textAlign: 'center',
-              }}
-            >
+          <div className="profile-side">
+            <div className="card profile-summary-card">
               {/* Avatar circle */}
-              <div
-                style={{
-                  width: '110px',
-                  height: '110px',
-                  borderRadius: '50%',
-                  margin: '0 auto 1.25rem auto',
-                  backgroundColor: 'var(--navy-100)',
-                  border: '4px solid var(--primary-500)',
-                  overflow: 'hidden',
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
+              <div className="profile-avatar">
                 {avatarPreview ? (
-                  <img
-                    src={avatarPreview}
-                    alt={fullName || 'User'}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
+                  <img src={avatarPreview} alt={fullName || 'User'} />
                 ) : (
-                  <User size={54} color="var(--navy-400)" />
+                  <User size={52} />
                 )}
               </div>
 
-              <h2 style={{ fontSize: '1.3rem', color: 'var(--navy-900)', fontWeight: 700, marginBottom: '0.25rem' }}>
-                {fullName || 'Healthcare Patient'}
-              </h2>
+              <h2 className="profile-name">{fullName || 'Healthcare Patient'}</h2>
 
-              <p style={{ fontSize: '0.875rem', color: 'var(--navy-600)', marginBottom: '1rem' }}>
-                {user?.email}
-              </p>
+              <p className="profile-email">{user?.email}</p>
 
-              <div style={{ display: 'inline-flex', marginBottom: '1.5rem' }}>
-                <span
-                  style={{
-                    backgroundColor: isAdmin ? 'var(--primary-100)' : 'var(--navy-100)',
-                    color: isAdmin ? 'var(--primary-800)' : 'var(--navy-700)',
-                    padding: '0.3rem 0.85rem',
-                    borderRadius: 'var(--radius-full)',
-                    fontSize: '0.8rem',
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.5px',
-                  }}
-                >
+              <div className="profile-role-row">
+                <span className={`profile-role${isAdmin ? ' profile-role--admin' : ''}`}>
                   {isAdmin ? '🛡️ Administrator' : '👤 Patient / Member'}
                 </span>
               </div>
 
               {/* Photo change button */}
               <div>
-                <label
-                  htmlFor="change_photo"
-                  className="btn btn-secondary btn-sm"
-                  style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
-                >
+                <label htmlFor="change_photo" className="btn btn-secondary btn-sm profile-photo-btn">
                   <Camera size={15} />
                   <span>Change Profile Photo</span>
                 </label>
@@ -326,64 +246,24 @@ export const ProfilePage: React.FC = () => {
                   type="file"
                   accept="image/*"
                   onChange={handlePhotoSelect}
-                  style={{ display: 'none' }}
+                  className="sr-only"
                 />
                 {errors.avatar && (
-                  <div style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.4rem' }}>
-                    {errors.avatar}
-                  </div>
+                  <div className="profile-error">{errors.avatar}</div>
                 )}
               </div>
             </div>
 
             {/* Quick Actions Card */}
-            <div
-              className="card"
-              style={{
-                padding: '1.5rem',
-                backgroundColor: '#ffffff',
-                borderRadius: 'var(--radius-xl)',
-                border: '1px solid var(--navy-200)',
-              }}
-            >
-              <h3 style={{ fontSize: '1rem', color: 'var(--navy-900)', fontWeight: 700, marginBottom: '0.75rem' }}>
-                Healthcare Services
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <Link
-                  to="/appointment"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0.75rem 1rem',
-                    borderRadius: 'var(--radius-md)',
-                    backgroundColor: 'var(--primary-50)',
-                    color: 'var(--primary-800)',
-                    fontWeight: 600,
-                    fontSize: '0.9rem',
-                    textDecoration: 'none',
-                  }}
-                >
+            <div className="card profile-quick-card">
+              <h3 className="profile-quick-title">Healthcare Services</h3>
+              <div className="profile-quick-links">
+                <Link to="/appointment" className="profile-quick-link">
                   <span>Book Consultation Request</span>
                   <ChevronRight size={16} />
                 </Link>
 
-                <Link
-                  to="/articles"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0.75rem 1rem',
-                    borderRadius: 'var(--radius-md)',
-                    backgroundColor: 'var(--navy-50)',
-                    color: 'var(--navy-800)',
-                    fontWeight: 600,
-                    fontSize: '0.9rem',
-                    textDecoration: 'none',
-                  }}
-                >
+                <Link to="/articles" className="profile-quick-link profile-quick-link--navy">
                   <span>Read Doctor Health Articles</span>
                   <ChevronRight size={16} />
                 </Link>
@@ -392,81 +272,59 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           {/* Right: Profile Edit Form */}
-          <div
-            className="card"
-            style={{
-              padding: '2rem',
-              backgroundColor: '#ffffff',
-              borderRadius: 'var(--radius-2xl)',
-              border: '1px solid var(--navy-200)',
-            }}
-          >
-            <h2 style={{ fontSize: '1.3rem', color: 'var(--navy-900)', fontWeight: 700, marginBottom: '1.5rem' }}>
-              Edit Profile Information
-            </h2>
+          <div className="card profile-form-card">
+            <h2 className="profile-form-title">Edit Profile Information</h2>
 
             <form onSubmit={handleSave} noValidate>
               {/* Full Name */}
-              <div className="form-group" style={{ marginBottom: '1.25rem' }}>
-                <label htmlFor="edit_fullname" className="form-label" style={{ fontWeight: 600 }}>
-                  Full Name <span style={{ color: '#dc2626' }}>*</span>
+              <div className="form-group">
+                <label htmlFor="edit_fullname" className="form-label">
+                  Full Name <span className="profile-required">*</span>
                 </label>
-                <div style={{ position: 'relative' }}>
-                  <User
-                    size={18}
-                    color="var(--navy-400)"
-                    style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }}
-                  />
+                <div className="profile-input-wrap">
+                  <span className="profile-input-icon">
+                    <User size={18} />
+                  </span>
                   <input
                     id="edit_fullname"
                     type="text"
                     className="form-input"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    style={{ paddingLeft: '2.75rem' }}
                     required
                   />
                 </div>
                 {errors.full_name && (
-                  <span style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem', display: 'block' }}>
-                    {errors.full_name}
-                  </span>
+                  <span className="form-error">{errors.full_name}</span>
                 )}
               </div>
 
               {/* Email (Disabled) */}
-              <div className="form-group" style={{ marginBottom: '1.25rem' }}>
-                <label className="form-label" style={{ fontWeight: 600 }}>
-                  Email Address
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <Mail
-                    size={18}
-                    color="var(--navy-400)"
-                    style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }}
-                  />
+              <div className="form-group">
+                <label className="form-label">Email Address</label>
+                <div className="profile-input-wrap">
+                  <span className="profile-input-icon">
+                    <Mail size={18} />
+                  </span>
                   <input
                     type="email"
                     className="form-input"
                     value={user?.email || ''}
                     disabled
-                    style={{ paddingLeft: '2.75rem', backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
                   />
                 </div>
               </div>
 
               {/* Phone & Date of Birth */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+              <div className="profile-field-grid">
                 <div className="form-group">
-                  <label htmlFor="edit_phone" className="form-label" style={{ fontWeight: 600 }}>
+                  <label htmlFor="edit_phone" className="form-label">
                     Phone Number
                   </label>
-                  <div style={{ position: 'relative' }}>
-                    <Phone
-                      size={18}
-                      color="var(--navy-400)"
-                      style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }}
-                    />
+                  <div className="profile-input-wrap">
+                    <span className="profile-input-icon">
+                      <Phone size={18} />
+                    </span>
                     <input
                       id="edit_phone"
                       type="tel"
@@ -474,48 +332,40 @@ export const ProfilePage: React.FC = () => {
                       placeholder="+977 98XXXXXXXX"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      style={{ paddingLeft: '2.75rem' }}
                     />
                   </div>
                   {errors.phone && (
-                    <span style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem', display: 'block' }}>
-                      {errors.phone}
-                    </span>
+                    <span className="form-error">{errors.phone}</span>
                   )}
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="edit_dob" className="form-label" style={{ fontWeight: 600 }}>
+                  <label htmlFor="edit_dob" className="form-label">
                     Date of Birth
                   </label>
-                  <div style={{ position: 'relative' }}>
-                    <Calendar
-                      size={18}
-                      color="var(--navy-400)"
-                      style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }}
-                    />
+                  <div className="profile-input-wrap">
+                    <span className="profile-input-icon">
+                      <Calendar size={18} />
+                    </span>
                     <input
                       id="edit_dob"
                       type="date"
                       className="form-input"
                       value={dateOfBirth}
                       onChange={(e) => setDateOfBirth(e.target.value)}
-                      style={{ paddingLeft: '2.75rem' }}
                       max={new Date().toISOString().split('T')[0]}
                     />
                   </div>
                   {errors.date_of_birth && (
-                    <span style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem', display: 'block' }}>
-                      {errors.date_of_birth}
-                    </span>
+                    <span className="form-error">{errors.date_of_birth}</span>
                   )}
                 </div>
               </div>
 
               {/* Gender & City */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+              <div className="profile-field-grid">
                 <div className="form-group">
-                  <label htmlFor="edit_gender" className="form-label" style={{ fontWeight: 600 }}>
+                  <label htmlFor="edit_gender" className="form-label">
                     Gender
                   </label>
                   <select
@@ -532,15 +382,13 @@ export const ProfilePage: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="edit_city" className="form-label" style={{ fontWeight: 600 }}>
+                  <label htmlFor="edit_city" className="form-label">
                     City / Location
                   </label>
-                  <div style={{ position: 'relative' }}>
-                    <MapPin
-                      size={18}
-                      color="var(--navy-400)"
-                      style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }}
-                    />
+                  <div className="profile-input-wrap">
+                    <span className="profile-input-icon">
+                      <MapPin size={18} />
+                    </span>
                     <input
                       id="edit_city"
                       type="text"
@@ -548,20 +396,17 @@ export const ProfilePage: React.FC = () => {
                       placeholder="e.g. Kathmandu"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      style={{ paddingLeft: '2.75rem' }}
                     />
                   </div>
                   {errors.city && (
-                    <span style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem', display: 'block' }}>
-                      {errors.city}
-                    </span>
+                    <span className="form-error">{errors.city}</span>
                   )}
                 </div>
               </div>
 
               {/* Short Bio */}
-              <div className="form-group" style={{ marginBottom: '1.75rem' }}>
-                <label htmlFor="edit_bio" className="form-label" style={{ fontWeight: 600 }}>
+              <div className="form-group">
+                <label htmlFor="edit_bio" className="form-label">
                   Short Bio / Clinical Notes
                 </label>
                 <textarea
@@ -578,8 +423,7 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="btn btn-primary"
-                style={{ width: '100%', justifyContent: 'center', padding: '0.85rem', fontSize: '0.95rem' }}
+                className="btn btn-primary btn-lg btn-block profile-save-btn"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 <span>{saving ? 'Saving Profile Changes...' : 'Save Profile Changes'}</span>
@@ -588,9 +432,8 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 
 export default ProfilePage;
-

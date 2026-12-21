@@ -1,18 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   User,
   Phone,
   Calendar,
   MapPin,
-  FileText,
-  Upload,
   Camera,
-  CheckCircle,
   AlertCircle,
   Loader2,
-  ArrowRight,
-  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { updateProfile, uploadAvatar, validateProfileData } from '../../services/authService';
@@ -146,90 +141,39 @@ export const CreateProfilePage: React.FC = () => {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        backgroundColor: 'var(--navy-50)',
-        padding: '3rem 1.5rem',
-      }}
-    >
-      <div style={{ maxWidth: '640px', margin: '0 auto' }}>
+    <main className="profile-page">
+      <div className="container profile-create-container">
         {/* Header card */}
-        <div
-          className="card"
-          style={{
-            padding: '2.5rem',
-            backgroundColor: 'var(--surface-white)',
-            borderRadius: 'var(--radius-2xl)',
-            boxShadow: 'var(--shadow-lg)',
-            border: '1px solid var(--navy-200)',
-          }}
-        >
-          <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-            <div
-              style={{
-                width: '60px',
-                height: '60px',
-                borderRadius: '50%',
-                backgroundColor: 'var(--primary-100)',
-                color: 'var(--primary-700)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto 1rem auto',
-              }}
-            >
+        <div className="card profile-create-card">
+          <div className="profile-create-head">
+            <div className="profile-create-mark">
               <User size={30} />
             </div>
-            <h1 style={{ fontSize: '1.75rem', color: 'var(--navy-900)', fontWeight: 800, marginBottom: '0.5rem' }}>
-              Create Your Profile
-            </h1>
-            <p style={{ color: 'var(--navy-600)', fontSize: '0.95rem' }}>
+            <h1>Create Your Profile</h1>
+            <p>
               Welcome! Please complete your details to personalize your healthcare consultation account.
             </p>
           </div>
 
           {serverError && (
-            <div className="alert alert-error" style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <AlertCircle size={18} style={{ flexShrink: 0 }} />
-              <span style={{ fontSize: '0.875rem' }}>{serverError}</span>
+            <div className="alert alert-error profile-alert">
+              <AlertCircle size={18} />
+              <span>{serverError}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} noValidate>
             {/* Profile Photo Upload */}
-            <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-              <div
-                style={{
-                  width: '96px',
-                  height: '96px',
-                  borderRadius: '50%',
-                  margin: '0 auto 0.75rem auto',
-                  backgroundColor: 'var(--navy-100)',
-                  border: '3px solid var(--primary-500)',
-                  overflow: 'hidden',
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
+            <div className="profile-photo-block">
+              <div className="profile-avatar profile-avatar--create">
                 {avatarPreview ? (
-                  <img
-                    src={avatarPreview}
-                    alt="Profile Preview"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
+                  <img src={avatarPreview} alt="Profile Preview" />
                 ) : (
-                  <User size={48} color="var(--navy-400)" />
+                  <User size={46} />
                 )}
               </div>
 
-              <label
-                htmlFor="avatar_upload"
-                className="btn btn-secondary btn-sm"
-                style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
-              >
+              <label htmlFor="avatar_upload" className="btn btn-secondary btn-sm profile-photo-btn">
                 <Camera size={15} />
                 <span>Upload Photo</span>
               </label>
@@ -238,26 +182,22 @@ export const CreateProfilePage: React.FC = () => {
                 type="file"
                 accept="image/*"
                 onChange={handlePhotoSelect}
-                style={{ display: 'none' }}
+                className="sr-only"
               />
               {errors.avatar && (
-                <div style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.4rem' }}>
-                  {errors.avatar}
-                </div>
+                <div className="profile-error">{errors.avatar}</div>
               )}
             </div>
 
             {/* Full Name */}
-            <div className="form-group" style={{ marginBottom: '1.25rem' }}>
-              <label htmlFor="full_name" className="form-label" style={{ fontWeight: 600 }}>
-                Full Name <span style={{ color: '#dc2626' }}>*</span>
+            <div className="form-group">
+              <label htmlFor="full_name" className="form-label">
+                Full Name <span className="profile-required">*</span>
               </label>
-              <div style={{ position: 'relative' }}>
-                <User
-                  size={18}
-                  color="var(--navy-400)"
-                  style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }}
-                />
+              <div className="profile-input-wrap">
+                <span className="profile-input-icon">
+                  <User size={18} />
+                </span>
                 <input
                   id="full_name"
                   type="text"
@@ -265,46 +205,38 @@ export const CreateProfilePage: React.FC = () => {
                   placeholder="e.g. Ram Bahadur Thapa"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  style={{ paddingLeft: '2.75rem' }}
                   required
                 />
               </div>
               {errors.full_name && (
-                <span style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem', display: 'block' }}>
-                  {errors.full_name}
-                </span>
+                <span className="form-error">{errors.full_name}</span>
               )}
             </div>
 
             {/* Email (Read only) */}
-            <div className="form-group" style={{ marginBottom: '1.25rem' }}>
-              <label className="form-label" style={{ fontWeight: 600 }}>
-                Email Address
-              </label>
+            <div className="form-group">
+              <label className="form-label">Email Address</label>
               <input
                 type="email"
                 className="form-input"
                 value={user?.email || ''}
                 disabled
-                style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
               />
-              <span style={{ fontSize: '0.75rem', color: 'var(--navy-500)', marginTop: '0.25rem', display: 'block' }}>
+              <span className="profile-readonly-hint">
                 Verified via one-time authentication code.
               </span>
             </div>
 
             {/* Phone & Date of Birth */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+            <div className="profile-field-grid">
               <div className="form-group">
-                <label htmlFor="phone" className="form-label" style={{ fontWeight: 600 }}>
+                <label htmlFor="phone" className="form-label">
                   Phone Number
                 </label>
-                <div style={{ position: 'relative' }}>
-                  <Phone
-                    size={18}
-                    color="var(--navy-400)"
-                    style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }}
-                  />
+                <div className="profile-input-wrap">
+                  <span className="profile-input-icon">
+                    <Phone size={18} />
+                  </span>
                   <input
                     id="phone"
                     type="tel"
@@ -312,48 +244,40 @@ export const CreateProfilePage: React.FC = () => {
                     placeholder="+977 98XXXXXXXX"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    style={{ paddingLeft: '2.75rem' }}
                   />
                 </div>
                 {errors.phone && (
-                  <span style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem', display: 'block' }}>
-                    {errors.phone}
-                  </span>
+                  <span className="form-error">{errors.phone}</span>
                 )}
               </div>
 
               <div className="form-group">
-                <label htmlFor="dob" className="form-label" style={{ fontWeight: 600 }}>
+                <label htmlFor="dob" className="form-label">
                   Date of Birth
                 </label>
-                <div style={{ position: 'relative' }}>
-                  <Calendar
-                    size={18}
-                    color="var(--navy-400)"
-                    style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }}
-                  />
+                <div className="profile-input-wrap">
+                  <span className="profile-input-icon">
+                    <Calendar size={18} />
+                  </span>
                   <input
                     id="dob"
                     type="date"
                     className="form-input"
                     value={dateOfBirth}
                     onChange={(e) => setDateOfBirth(e.target.value)}
-                    style={{ paddingLeft: '2.75rem' }}
                     max={new Date().toISOString().split('T')[0]}
                   />
                 </div>
                 {errors.date_of_birth && (
-                  <span style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem', display: 'block' }}>
-                    {errors.date_of_birth}
-                  </span>
+                  <span className="form-error">{errors.date_of_birth}</span>
                 )}
               </div>
             </div>
 
             {/* Gender & City */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+            <div className="profile-field-grid">
               <div className="form-group">
-                <label htmlFor="gender" className="form-label" style={{ fontWeight: 600 }}>
+                <label htmlFor="gender" className="form-label">
                   Gender
                 </label>
                 <select
@@ -370,15 +294,13 @@ export const CreateProfilePage: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="city" className="form-label" style={{ fontWeight: 600 }}>
-                  City / Location <span style={{ color: '#dc2626' }}>*</span>
+                <label htmlFor="city" className="form-label">
+                  City / Location <span className="profile-required">*</span>
                 </label>
-                <div style={{ position: 'relative' }}>
-                  <MapPin
-                    size={18}
-                    color="var(--navy-400)"
-                    style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }}
-                  />
+                <div className="profile-input-wrap">
+                  <span className="profile-input-icon">
+                    <MapPin size={18} />
+                  </span>
                   <input
                     id="city"
                     type="text"
@@ -386,21 +308,18 @@ export const CreateProfilePage: React.FC = () => {
                     placeholder="e.g. Kathmandu, Birgunj, Kalikot"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    style={{ paddingLeft: '2.75rem' }}
                     required
                   />
                 </div>
                 {errors.city && (
-                  <span style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem', display: 'block' }}>
-                    {errors.city}
-                  </span>
+                  <span className="form-error">{errors.city}</span>
                 )}
               </div>
             </div>
 
             {/* Short Bio */}
-            <div className="form-group" style={{ marginBottom: '2rem' }}>
-              <label htmlFor="bio" className="form-label" style={{ fontWeight: 600 }}>
+            <div className="form-group">
+              <label htmlFor="bio" className="form-label">
                 Short Bio / Medical Notes (Optional)
               </label>
               <textarea
@@ -417,8 +336,7 @@ export const CreateProfilePage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="btn btn-primary"
-              style={{ width: '100%', justifyContent: 'center', padding: '0.9rem', fontSize: '1rem', fontWeight: 700 }}
+              className="btn btn-primary btn-lg btn-block profile-submit-btn"
             >
               {submitting ? <Loader2 size={18} className="animate-spin" /> : null}
               <span>{submitting ? 'Creating Profile...' : 'Complete Profile & Continue'}</span>
@@ -426,9 +344,8 @@ export const CreateProfilePage: React.FC = () => {
           </form>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 
 export default CreateProfilePage;
-
