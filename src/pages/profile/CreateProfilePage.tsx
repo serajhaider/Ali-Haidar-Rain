@@ -149,7 +149,7 @@ export const CreateProfilePage: React.FC = () => {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#f8fafc',
+        backgroundColor: 'var(--navy-50)',
         padding: '3rem 1.5rem',
       }}
     >
@@ -159,7 +159,7 @@ export const CreateProfilePage: React.FC = () => {
           className="card"
           style={{
             padding: '2.5rem',
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--surface-white)',
             borderRadius: 'var(--radius-2xl)',
             boxShadow: 'var(--shadow-lg)',
             border: '1px solid var(--navy-200)',

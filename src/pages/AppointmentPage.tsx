@@ -159,8 +159,8 @@ export const AppointmentPage: React.FC = () => {
                 <div
                   className="card"
                   style={{
-                    backgroundColor: '#ecfdf5',
-                    borderColor: '#a7f3d0',
+                    backgroundColor: 'var(--accent-50)',
+                    borderColor: 'var(--accent-200)',
                     padding: '3rem 2rem',
                     textAlign: 'center',
                   }}
@@ -170,8 +170,8 @@ export const AppointmentPage: React.FC = () => {
                       width: '64px',
                       height: '64px',
                       borderRadius: '50%',
-                      backgroundColor: '#10b981',
-                      color: '#ffffff',
+                      backgroundColor: 'var(--accent-500)',
+                      color: 'var(--surface-white)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -180,10 +180,10 @@ export const AppointmentPage: React.FC = () => {
                   >
                     <CheckCircle2 size={36} />
                   </div>
-                  <h2 style={{ color: '#065f46', fontSize: '1.75rem', marginBottom: '0.75rem' }}>
+                  <h2 style={{ color: 'var(--accent-800)', fontSize: '1.75rem', marginBottom: '0.75rem' }}>
                     Enquiry Received Successfully
                   </h2>
-                  <p style={{ color: '#047857', fontSize: '1.05rem', lineHeight: 1.6, marginBottom: '1.5rem' }}>
+                  <p style={{ color: 'var(--accent-700)', fontSize: '1.05rem', lineHeight: 1.6, marginBottom: '1.5rem' }}>
                     Thank you. Your appointment enquiry has been safely recorded. Our clinic desk will review Dr. Ali Haidar's schedule and contact you at your provided phone or email to confirm your time slot.
                   </p>
                   <div
@@ -192,9 +192,9 @@ export const AppointmentPage: React.FC = () => {
                       padding: '1rem',
                       borderRadius: 'var(--radius-lg)',
                       fontSize: '0.875rem',
-                      color: '#065f46',
+                      color: 'var(--accent-800)',
                       marginBottom: '2rem',
-                      border: '1px solid #a7f3d0',
+                      border: '1px solid var(--accent-200)',
                     }}
                   >
                     Please note: This enquiry is not an immediate confirmed booking. You will receive a direct phone call or message before your consultation.
