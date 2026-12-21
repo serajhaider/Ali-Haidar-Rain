@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Search, Clock, Calendar, ArrowRight, Tag, AlertCircle } from 'lucide-react';
+import { BookOpen, Search, Clock, ArrowRight } from 'lucide-react';
 import { Article } from '../types';
 import { fetchPublishedArticles } from '../services/articleService';
 import { ARTICLE_CATEGORIES, DOCTOR_INFO } from '../lib/constants';
@@ -37,7 +37,7 @@ export const ArticlesPage: React.FC = () => {
   }, [articles, searchQuery, selectedCategory]);
 
   return (
-    <main style={{ paddingBottom: '5rem' }}>
+    <main>
       {/* Header Banner */}
       <section className="page-hero">
         <div className="container">
@@ -46,8 +46,8 @@ export const ArticlesPage: React.FC = () => {
               <BookOpen size={16} />
               Public Health Education
             </div>
-            <h1 style={{ marginBottom: '1rem' }}>Medical & Health Articles</h1>
-            <p style={{ fontSize: '1.15rem', color: 'var(--navy-600)', lineHeight: 1.7 }}>
+            <h1 style={{ marginBottom: '1rem' }}>Medical &amp; Health Articles</h1>
+            <p className="page-hero-lead">
               Evidence-based health knowledge and practical wellness guidance compiled by Dr. Ali Haidar Rain to foster medical literacy in Nepal.
             </p>
           </div>
@@ -55,55 +55,24 @@ export const ArticlesPage: React.FC = () => {
       </section>
 
       {/* Filter and Search Bar */}
-      <section style={{ backgroundColor: '#ffffff', borderBottom: '1px solid var(--navy-200)', padding: '1.5rem 0' }}>
+      <section className="articles-toolbar">
         <div className="container">
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '1rem',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
+          <div className="articles-toolbar-row">
             {/* Search Input */}
-            <div
-              style={{
-                position: 'relative',
-                flex: '1 1 280px',
-                maxWidth: '420px',
-              }}
-            >
-              <Search
-                size={18}
-                color="var(--navy-400)"
-                style={{
-                  position: 'absolute',
-                  left: '1rem',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                }}
-              />
+            <div className="search-wrap">
+              <Search size={18} className="search-icon" aria-hidden="true" />
               <input
                 type="text"
                 placeholder="Search health articles, topics..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="form-input"
-                style={{ paddingLeft: '2.5rem' }}
+                className="form-input search-input"
                 aria-label="Search articles"
               />
             </div>
 
             {/* Category Pills */}
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '0.5rem',
-                alignItems: 'center',
-              }}
-            >
+            <div className="filter-pills">
               {ARTICLE_CATEGORIES.map((cat) => {
                 const isActive = selectedCategory === cat;
                 return (
@@ -111,17 +80,8 @@ export const ArticlesPage: React.FC = () => {
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    style={{
-                      padding: '0.4rem 0.9rem',
-                      borderRadius: 'var(--radius-full)',
-                      border: `1px solid ${isActive ? 'var(--primary-600)' : 'var(--navy-200)'}`,
-                      backgroundColor: isActive ? 'var(--primary-600)' : '#ffffff',
-                      color: isActive ? '#ffffff' : 'var(--navy-700)',
-                      fontSize: '0.85rem',
-                      fontWeight: isActive ? 600 : 500,
-                      cursor: 'pointer',
-                      transition: 'all var(--transition-fast)',
-                    }}
+                    className={`filter-pill${isActive ? ' is-active' : ''}`}
+                    aria-pressed={isActive}
                   >
                     {cat}
                   </button>
@@ -133,23 +93,15 @@ export const ArticlesPage: React.FC = () => {
       </section>
 
       {/* Articles Listing */}
-      <section className="section section-white">
+      <section className="articles-listing">
         <div className="container">
           {loading ? (
             <LoadingSpinner message="Loading educational articles..." />
           ) : filteredArticles.length === 0 ? (
-            <div
-              className="card"
-              style={{
-                textAlign: 'center',
-                padding: '4rem 2rem',
-                maxWidth: '600px',
-                margin: '0 auto',
-              }}
-            >
-              <BookOpen size={48} color="var(--navy-300)" style={{ margin: '0 auto 1rem auto' }} />
-              <h3 style={{ marginBottom: '0.5rem' }}>No articles found</h3>
-              <p style={{ color: 'var(--navy-600)', marginBottom: '1.5rem' }}>
+            <div className="card empty-state">
+              <BookOpen size={48} />
+              <h3>No articles found</h3>
+              <p>
                 No articles matched your search query "{searchQuery}". Try searching for another keyword or select a different category.
               </p>
               <button
@@ -167,95 +119,33 @@ export const ArticlesPage: React.FC = () => {
             <div className="article-grid">
               {filteredArticles.map((article, idx) => (
                 <Reveal key={article.id} delay={(idx % 3) * 0.06}>
-                <TiltCard
-                  as="article"
-                  className="card card-interactive"
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    height: '100%',
-                  }}
-                >
-                  <div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        marginBottom: '1rem',
-                      }}
-                    >
-                      <span className="badge badge-blue">{article.category}</span>
-                      <span
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.35rem',
-                          fontSize: '0.8rem',
-                          color: 'var(--navy-500)',
-                        }}
-                      >
-                        <Clock size={14} />
-                        {article.read_time}
-                      </span>
+                  <TiltCard as="article" className="card card-interactive article-card">
+                    <div>
+                      <div className="article-card-top">
+                        <span className="badge badge-blue">{article.category}</span>
+                        <span className="article-meta">
+                          <Clock size={14} />
+                          {article.read_time}
+                        </span>
+                      </div>
+
+                      <h2 className="article-card-title">
+                        <Link to={`/articles/${article.slug}`}>{article.title}</Link>
+                      </h2>
+
+                      <p className="article-card-excerpt">{article.excerpt}</p>
                     </div>
 
-                    <h2
-                      style={{
-                        fontSize: '1.3rem',
-                        marginBottom: '0.85rem',
-                        lineHeight: 1.35,
-                      }}
-                    >
-                      <Link
-                        to={`/articles/${article.slug}`}
-                        style={{ color: 'var(--navy-900)' }}
-                      >
-                        {article.title}
+                    <div className="article-card-footer">
+                      <span className="article-author">
+                        Author: {article.author_name}
+                      </span>
+                      <Link to={`/articles/${article.slug}`} className="article-read-link">
+                        <span>Read Full Article</span>
+                        <ArrowRight size={16} />
                       </Link>
-                    </h2>
-
-                    <p
-                      style={{
-                        fontSize: '0.925rem',
-                        color: 'var(--navy-600)',
-                        lineHeight: 1.6,
-                        marginBottom: '1.5rem',
-                      }}
-                    >
-                      {article.excerpt}
-                    </p>
-                  </div>
-
-                  <div
-                    style={{
-                      borderTop: '1px solid var(--navy-100)',
-                      paddingTop: '1rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <span style={{ fontSize: '0.825rem', color: 'var(--navy-500)' }}>
-                      Author: {article.author_name}
-                    </span>
-                    <Link
-                      to={`/articles/${article.slug}`}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        fontSize: '0.9rem',
-                        fontWeight: 600,
-                        color: 'var(--primary-600)',
-                      }}
-                    >
-                      <span>Read Full Article</span>
-                      <ArrowRight size={16} />
-                    </Link>
-                  </div>
-                </TiltCard>
+                    </div>
+                  </TiltCard>
                 </Reveal>
               ))}
             </div>
@@ -266,4 +156,3 @@ export const ArticlesPage: React.FC = () => {
     </main>
   );
 };
-
