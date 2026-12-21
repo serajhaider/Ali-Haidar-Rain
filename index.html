@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Primary Meta Tags -->
+  <title>Dr. Ali Haidar Rain | MBBS Doctor in Nepal | Portfolio & Appointments</title>
+  <meta name="title" content="Dr. Ali Haidar Rain | MBBS Doctor in Nepal | Portfolio & Appointments" />
+  <meta name="description"
+    content="Official professional portfolio and appointment enquiry website for Dr. Ali Haidar Rain, MBBS (National Medical College, Nepal). Compassionate, evidence-based medical care." />
+  <meta name="keywords"
+    content="Dr. Ali Haidar Rain, Doctor in Nepal, MBBS Doctor Nepal, National Medical College Nepal, Medical Consultation Nepal, Dr Ali Haidar, Nepali Doctor" />
+  <meta name="author" content="Dr. Ali Haidar Rain" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0284c7" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dralirain.com.np/" />
+  <meta property="og:title" content="Dr. Ali Haidar Rain | MBBS Doctor in Nepal" />
+  <meta property="og:description"
+    content="Official portfolio and medical consultation enquiry website of Dr. Ali Haidar Rain, MBBS (National Medical College, Nepal)." />
+  <meta property="og:image" content="/images/doctor-ali.jpg" />
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content="https://dralirain.com.np/" />
+  <meta property="twitter:title" content="Dr. Ali Haidar Rain | MBBS Doctor in Nepal" />
+  <meta property="twitter:description"
+    content="Official portfolio and medical consultation enquiry website of Dr. Ali Haidar Rain, MBBS (National Medical College, Nepal)." />
+  <meta property="twitter:image" content="/images/doctor-ali.jpg" />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Structured Data (JSON-LD) for Medical Professional -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Physician",
+      "name": "Dr. Ali Haidar Rain",
+      "image": "https://dralirain.com.np/images/doctor-ali.jpg",
+      "description": "Medical Doctor (MBBS) graduated from National Medical College, Nepal with approximately 1.5 years of clinical medical experience.",
+      "medicalSpecialty": "General Medicine",
+      "alumniOf": {
+        "@type": "EducationalOrganization",
+        "name": "National Medical College, Nepal"
+      },
+      "hasCredential": [
+        {
+          "@type": "EducationalOccupationalCredential",
+          "credentialCategory": "degree",
+          "name": "Bachelor of Medicine, Bachelor of Surgery (MBBS)"
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "credentialCategory": "license",
+          "name": "Nepal Medical Council Registration",
+          "identifier": "37397"
+        }
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "Nepal"
+      },
+      "url": "https://dralirain.com.np"
+    }
+    </script>
+
+  <!-- SPA redirect script for GitHub Pages -->
+  <script type="text/javascript">
+    // Single Page Apps for GitHub Pages
+    // MIT License
+    // https://github.com/rafgraph/spa-github-pages
+    (function (l) {
+      if (l.search[1] === '/') {
+        var decoded = l.search.slice(1).split('&').map(function (s) {
+          return s.replace(/~and~/g, '&')
+        }).join('?');
+        window.history.replaceState(null, null,
+          l.pathname.slice(0, -1) + decoded + l.hash
+        );
+      }
+    }(window.location))
+  </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>
