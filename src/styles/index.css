@@ -5342,6 +5342,89 @@ a.contact-value:hover {
 }
 
 /* ==============================================================================
+   15i. Route guards
+   ============================================================================== */
+.route-guard {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  background: var(--gradient-page);
+}
+
+/* ==============================================================================
+   15j. Not found page
+   ============================================================================== */
+.not-found-page {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(3rem, 8vw, 5rem) 1.25rem;
+  background: linear-gradient(180deg, var(--surface-white) 0%, var(--primary-50) 100%);
+}
+
+.not-found-inner {
+  max-width: 600px;
+  text-align: center;
+  margin: 0 auto;
+}
+
+.not-found-icon {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  margin: 0 auto 1.4rem auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(150deg, var(--primary-50), var(--primary-100));
+  border: 1px solid var(--primary-200);
+  color: var(--primary-700);
+  box-shadow: 0 14px 28px -16px rgba(38, 72, 214, 0.55);
+}
+
+.not-found-code {
+  font-size: clamp(2.9rem, 7vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--primary-700);
+  margin-bottom: 0.65rem;
+}
+
+.not-found-title {
+  font-size: clamp(1.35rem, 3vw, 1.6rem);
+  font-weight: 800;
+  color: var(--navy-900);
+  margin-bottom: 0.85rem;
+}
+
+.not-found-text {
+  color: var(--navy-600);
+  line-height: 1.7;
+  font-size: 0.98rem;
+  margin-bottom: 1.9rem;
+  max-width: 34rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  justify-content: center;
+}
+
+@media (max-width: 420px) {
+  .not-found-actions .btn {
+    width: 100%;
+  }
+}
+
+/* ==============================================================================
    16. Responsive
    ============================================================================== */
 @media (min-width: 1440px) {

@@ -36,15 +36,7 @@ const ProtectedAdminRoute: React.FC<{ children: React.ReactElement }> = ({ child
 
   if (loading) {
     return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#0f172a',
-        }}
-      >
+      <div className="route-guard">
         <LoadingSpinner message="Verifying administrator credentials..." />
       </div>
     );
@@ -67,14 +59,7 @@ const ProtectedMemberRoute: React.FC<{ children: React.ReactElement }> = ({ chil
 
   if (loading) {
     return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
+      <div className="route-guard">
         <LoadingSpinner message="Loading account..." />
       </div>
     );
