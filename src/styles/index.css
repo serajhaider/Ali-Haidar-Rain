@@ -1873,6 +1873,246 @@ textarea {
 }
 
 /* ==============================================================================
+   15c. Content pages — shared editorial blocks
+   ============================================================================== */
+.page-hero-lead {
+  font-size: clamp(1.05rem, 1.7vw, 1.16rem);
+  color: var(--navy-600);
+  line-height: 1.75;
+  max-width: 42rem;
+  margin-bottom: 0;
+}
+
+.about-photo-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.verify-card {
+  width: 100%;
+  max-width: 380px;
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: linear-gradient(170deg, var(--surface-tint) 0%, var(--surface-white) 70%);
+  border-color: var(--primary-100);
+}
+
+.verify-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary-800);
+  margin-bottom: 1rem;
+}
+
+.verify-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.verify-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--navy-200);
+}
+
+.verify-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.verify-label {
+  color: var(--navy-500);
+  flex-shrink: 0;
+}
+
+.verify-value {
+  color: var(--navy-900);
+  font-weight: 600;
+  text-align: right;
+}
+
+.verify-value--primary {
+  color: var(--primary-700);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.verify-value--primary svg {
+  color: var(--success-600);
+  flex-shrink: 0;
+}
+
+.about-prose p {
+  line-height: 1.85;
+  margin-bottom: 1.25rem;
+  color: var(--navy-700);
+}
+
+.about-prose p:first-child {
+  font-size: 1.06rem;
+  color: var(--navy-800);
+}
+
+.about-prose strong {
+  color: var(--navy-900);
+}
+
+.edu-panel {
+  position: relative;
+  background: linear-gradient(155deg, var(--primary-50) 0%, var(--surface-white) 78%);
+  border: 1px solid var(--primary-100);
+  border-radius: var(--radius-xl);
+  padding: 1.75rem;
+  margin-bottom: 2rem;
+}
+
+.edu-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.1rem;
+}
+
+.edu-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-white);
+  border: 1px solid var(--primary-100);
+  color: var(--primary-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-xs);
+}
+
+.edu-head h3 {
+  font-size: 1.2rem;
+  color: var(--navy-900);
+}
+
+.edu-degree {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--navy-900);
+  letter-spacing: -0.01em;
+}
+
+.edu-school {
+  color: var(--primary-700);
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-top: 0.2rem;
+}
+
+.edu-desc {
+  font-size: 0.875rem;
+  color: var(--navy-600);
+  line-height: 1.7;
+  margin-top: 0.6rem;
+  margin-bottom: 0;
+}
+
+.focus-card {
+  background-color: var(--surface-white);
+  border: 1px solid var(--navy-200);
+  border-radius: var(--radius-xl);
+  padding: 1.75rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-card);
+}
+
+.focus-card h3 {
+  font-size: 1.15rem;
+  color: var(--navy-900);
+  margin-bottom: 0.6rem;
+}
+
+.focus-note-lead {
+  font-size: 0.85rem;
+  color: var(--navy-500);
+  margin-bottom: 1rem;
+}
+
+.focus-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.8rem 1rem;
+}
+
+.focus-note {
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--navy-200);
+  font-size: 0.8rem;
+  color: var(--navy-500);
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.value-tile {
+  padding: 2rem;
+  height: 100%;
+}
+
+.value-tile .icon-tile {
+  margin-bottom: 1.25rem;
+}
+
+.value-tile h3 {
+  font-size: 1.2rem;
+  margin-bottom: 0.7rem;
+  color: var(--navy-900);
+}
+
+.value-tile p {
+  font-size: 0.925rem;
+  color: var(--navy-600);
+  line-height: 1.75;
+  margin-bottom: 0;
+}
+
+@media (max-width: 680px) {
+  .edu-panel,
+  .focus-card {
+    padding: 1.4rem;
+  }
+
+  .value-tile {
+    padding: 1.5rem;
+  }
+
+  .action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .action-row .btn {
+    width: 100%;
+  }
+
+  .verify-card {
+    padding: 1.35rem;
+  }
+}
+
+/* ==============================================================================
    16. Responsive
    ============================================================================== */
 @media (min-width: 1440px) {
