@@ -5,13 +5,12 @@ import { Footer } from '../components/common/Footer';
 
 export const RootLayout: React.FC = () => {
   return (
-    <div className="site-shell" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div className="site-shell">
       <Navbar />
-      <div style={{ flex: 1, backgroundColor: 'var(--navy-50)' }}>
+      <div className="site-main">
         <Outlet />
       </div>
       <Footer />
     </div>
   );
 };
-

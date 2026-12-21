@@ -7,58 +7,22 @@ export const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer
-      className="site-footer"
-      style={{
-        backgroundColor: 'var(--navy-950)',
-        color: 'var(--navy-50)',
-        paddingTop: '4rem',
-        paddingBottom: '2.5rem',
-        marginTop: 'auto',
-      }}
-    >
-      <div className="container">
+    <footer className="site-footer">
+      <div className="container footer-main">
         {/* Main Footer Grid */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-            gap: '2.5rem',
-            marginBottom: '3rem',
-          }}
-        >
+        <div className="footer-grid">
           {/* Column 1: Doctor Info */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
-              <div
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'rgba(37, 99, 235, 0.2)',
-                  color: 'var(--primary-400)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
+            <div className="footer-brand">
+              <span className="footer-brand-mark" aria-hidden="true">
                 <Stethoscope size={20} />
-              </div>
-              <span
-                style={{
-                  fontFamily: 'var(--font-heading)',
-                  fontSize: '1.2rem',
-                  fontWeight: 700,
-                  color: 'var(--surface-white)',
-                }}
-              >
-                {DOCTOR_INFO.name}
               </span>
+              <span className="footer-brand-name">{DOCTOR_INFO.name}</span>
             </div>
-            <p style={{ color: 'var(--navy-400)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '1rem' }}>
+            <p className="footer-text">
               {DOCTOR_INFO.qualification} graduate from {DOCTOR_INFO.medicalCollege}, serving patients with dedication, medical ethics, and evidence-based care in {DOCTOR_INFO.country}.
             </p>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--primary-400)', fontSize: '0.85rem' }}>
+            <div className="footer-chip">
               <ShieldCheck size={16} />
               <span>2 Years of Clinical Experience</span>
             </div>
@@ -66,37 +30,35 @@ export const Footer: React.FC = () => {
 
           {/* Column 2: Quick Links */}
           <div>
-            <h4 style={{ color: 'var(--surface-white)', marginBottom: '1.25rem', fontSize: '1rem' }}>
-              Quick Navigation
-            </h4>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <h4 className="footer-heading">Quick Navigation</h4>
+            <ul className="footer-links">
               <li>
-                <Link to="/" style={{ color: 'var(--navy-400)', fontSize: '0.9rem' }}>
+                <Link to="/" className="footer-link">
                   Home
                 </Link>
               </li>
               <li>
-                <Link to="/about" style={{ color: 'var(--navy-400)', fontSize: '0.9rem' }}>
+                <Link to="/about" className="footer-link">
                   About Dr. Ali Haidar
                 </Link>
               </li>
               <li>
-                <Link to="/experience" style={{ color: 'var(--navy-400)', fontSize: '0.9rem' }}>
+                <Link to="/experience" className="footer-link">
                   Clinical Experience
                 </Link>
               </li>
               <li>
-                <Link to="/articles" style={{ color: 'var(--navy-400)', fontSize: '0.9rem' }}>
+                <Link to="/articles" className="footer-link">
                   Health Articles
                 </Link>
               </li>
               <li>
-                <Link to="/appointment" style={{ color: 'var(--navy-400)', fontSize: '0.9rem' }}>
+                <Link to="/appointment" className="footer-link">
                   Appointment Enquiry
                 </Link>
               </li>
               <li>
-                <Link to="/contact" style={{ color: 'var(--navy-400)', fontSize: '0.9rem' }}>
+                <Link to="/contact" className="footer-link">
                   Contact Information
                 </Link>
               </li>
@@ -105,41 +67,29 @@ export const Footer: React.FC = () => {
 
           {/* Column 3: Contact Details (Placeholders clearly marked) */}
           <div>
-            <h4 style={{ color: 'var(--surface-white)', marginBottom: '1.25rem', fontSize: '1rem' }}>
-              Consultation & Contact
-            </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem', color: 'var(--navy-400)', fontSize: '0.875rem' }}>
-                <MapPin size={18} color="var(--primary-400)" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <h4 className="footer-heading">Consultation &amp; Contact</h4>
+            <div className="footer-contact">
+              <div className="footer-contact-row">
+                <MapPin size={18} />
                 <span>{DOCTOR_INFO.country} • {DOCTOR_INFO.clinicAddressPlaceholder}</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem', color: 'var(--navy-400)', fontSize: '0.875rem' }}>
-                <Phone size={18} color="var(--primary-400)" style={{ flexShrink: 0, marginTop: '2px' }} />
+              <div className="footer-contact-row">
+                <Phone size={18} />
                 <span>{DOCTOR_INFO.phonePlaceholder}</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem', color: 'var(--navy-400)', fontSize: '0.875rem' }}>
-                <Mail size={18} color="var(--primary-400)" style={{ flexShrink: 0, marginTop: '2px' }} />
+              <div className="footer-contact-row">
+                <Mail size={18} />
                 <span>{DOCTOR_INFO.emailPlaceholder}</span>
               </div>
-
             </div>
           </div>
         </div>
 
         {/* Bottom Copyright */}
-        <div
-          style={{
-            borderTop: '1px solid var(--navy-800)',
-            paddingTop: '1.5rem',
-            textAlign: 'center',
-            fontSize: '0.85rem',
-            color: 'var(--navy-400)',
-          }}
-        >
-          &copy; {currentYear} {DOCTOR_INFO.name}, {DOCTOR_INFO.qualification}. All rights reserved.
+        <div className="footer-bottom">
+          <span>&copy; {currentYear} {DOCTOR_INFO.name}, {DOCTOR_INFO.qualification}. All rights reserved.</span>
         </div>
       </div>
     </footer>
   );
 };
-

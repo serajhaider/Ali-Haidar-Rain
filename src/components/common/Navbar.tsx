@@ -44,84 +44,27 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
-      <div
-        className="container"
-        style={{
-          height: 'var(--header-height)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          position: 'relative',
-        }}
-      >
+      <div className="container nav-inner">
         {/* Brand / Logo */}
-        <Link
-          to="/"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.75rem',
-            textDecoration: 'none',
-            flexShrink: 0,
-          }}
-        >
-          <div
-            style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: 'var(--radius-lg)',
-              backgroundColor: 'var(--primary-100)',
-              color: 'var(--primary-700)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: 'var(--shadow-xs)',
-              flexShrink: 0,
-            }}
-          >
-            <Stethoscope size={24} />
-          </div>
-          <div>
-            <div
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontSize: '1.15rem',
-                fontWeight: 700,
-                color: 'var(--navy-900)',
-                lineHeight: 1.2,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {DOCTOR_INFO.name}
-            </div>
-            <div
-              style={{
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                color: 'var(--primary-600)',
-                letterSpacing: '0.02em',
-                whiteSpace: 'nowrap',
-              }}
-            >
+        <Link to="/" className="nav-brand">
+          <span className="nav-brand-mark" aria-hidden="true">
+            <Stethoscope size={23} />
+          </span>
+          <span className="nav-brand-text">
+            <span className="nav-brand-name">{DOCTOR_INFO.name}</span>
+            <span className="nav-brand-sub">
               {DOCTOR_INFO.qualification} &bull; {DOCTOR_INFO.country}
-            </div>
-          </div>
+            </span>
+          </span>
         </Link>
 
         {/* Desktop Navigation (Visible on desktop screens >= 992px) */}
-        <nav className="desktop-nav">
+        <nav className="desktop-nav" aria-label="Primary">
           {navLinks.map((link) => (
             <NavLink
               key={link.path}
               to={link.path}
               className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
-              style={({ isActive }) => ({
-                fontSize: '0.925rem',
-                fontWeight: isActive ? 600 : 500,
-                color: isActive ? 'var(--primary-600)' : 'var(--navy-700)',
-                padding: '0.35rem 0',
-                whiteSpace: 'nowrap',
-              })}
             >
               {link.label}
             </NavLink>
@@ -140,7 +83,7 @@ export const Navbar: React.FC = () => {
                   <img
                     src={profile.avatar_url}
                     alt={profile.full_name || 'Profile'}
-                    style={{ width: '18px', height: '18px', borderRadius: '50%', objectFit: 'cover' }}
+                    style={{ width: '20px', height: '20px', borderRadius: '50%', objectFit: 'cover' }}
                   />
                 ) : (
                   <User size={15} />
@@ -161,21 +104,7 @@ export const Navbar: React.FC = () => {
               )}
             </div>
           ) : (
-            <Link
-              to="/auth/login"
-              style={{
-                fontSize: '0.9rem',
-                fontWeight: 600,
-                color: 'var(--navy-700)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                textDecoration: 'none',
-                whiteSpace: 'nowrap',
-                transition: 'color var(--transition-fast)',
-              }}
-              title="Sign in to patient or doctor portal"
-            >
+            <Link to="/auth/login" className="nav-signin" title="Sign in to patient or doctor portal">
               <LogIn size={16} />
               <span>Sign In</span>
             </Link>
@@ -192,6 +121,7 @@ export const Navbar: React.FC = () => {
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-label="Toggle navigation menu"
+          aria-expanded={mobileMenuOpen}
           className="mobile-menu-btn"
         >
           {mobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
@@ -205,58 +135,42 @@ export const Navbar: React.FC = () => {
             <NavLink
               key={link.path}
               to={link.path}
-              style={({ isActive }) => ({
-                fontSize: '1rem',
-                fontWeight: isActive ? 600 : 500,
-                color: isActive ? 'var(--primary-600)' : 'var(--navy-800)',
-                padding: '0.6rem 0',
-                borderBottom: '1px solid var(--navy-100)',
-              })}
+              className={({ isActive }) => `mobile-nav-link${isActive ? ' is-active' : ''}`}
             >
               {link.label}
             </NavLink>
           ))}
 
-          {user ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '0.5rem' }}>
-              <Link
-                to="/profile"
-                className="btn btn-secondary btn-sm"
-                style={{ width: '100%', justifyContent: 'center' }}
-              >
-                <User size={16} />
-                <span>My Profile ({profile?.full_name || user.email})</span>
-              </Link>
-              {isAdmin && (
-                <Link
-                  to="/admin"
-                  className="btn btn-secondary btn-sm"
-                  style={{ width: '100%', justifyContent: 'center', color: 'var(--primary-700)' }}
-                >
-                  <ShieldCheck size={16} />
-                  <span>Admin Dashboard</span>
+          <div className="mobile-menu-actions">
+            {user ? (
+              <>
+                <Link to="/profile" className="btn btn-secondary btn-sm">
+                  <User size={16} />
+                  <span>My Profile ({profile?.full_name || user.email})</span>
                 </Link>
-              )}
-            </div>
-          ) : (
-            <Link
-              to="/auth/login"
-              className="btn btn-secondary btn-sm"
-              style={{ width: '100%', justifyContent: 'center', marginTop: '0.5rem' }}
-            >
-              <LogIn size={16} />
-              <span>Sign In / Register</span>
-            </Link>
-          )}
+                {isAdmin && (
+                  <Link
+                    to="/admin"
+                    className="btn btn-secondary btn-sm"
+                    style={{ color: 'var(--primary-700)' }}
+                  >
+                    <ShieldCheck size={16} />
+                    <span>Admin Dashboard</span>
+                  </Link>
+                )}
+              </>
+            ) : (
+              <Link to="/auth/login" className="btn btn-secondary btn-sm">
+                <LogIn size={16} />
+                <span>Sign In / Register</span>
+              </Link>
+            )}
 
-          <Link
-            to="/appointment"
-            className="btn btn-primary btn-sm"
-            style={{ width: '100%', justifyContent: 'center' }}
-          >
-            <Calendar size={16} />
-            <span>Book Appointment Enquiry</span>
-          </Link>
+            <Link to="/appointment" className="btn btn-primary btn-sm">
+              <Calendar size={16} />
+              <span>Book Appointment Enquiry</span>
+            </Link>
+          </div>
         </div>
       )}
     </header>
