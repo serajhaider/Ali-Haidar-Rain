@@ -220,7 +220,7 @@ export const isPersonalAdviceRequest = (text: string): boolean =>
 // Explicit asks for a dose, even in third-person phrasing, are refused so the
 // assistant cannot surface dosing tables or medication instructions.
 const DOSE_QUESTION_RE =
-  /(\b(?:dose|dosage)\b[^?.!]{0,40}\b(?:of|for|should|take|give|child|adult|paracetamol|medicine|drug)\b)|(\bhow (?:much|many)\s+(?:mg|ml|tablets?|pills?|medicine|drug|dose)\b)|(?:औषधि|दवा|दवाई|गोली|ट्याब्लेट)[^।.!?]{0,20}(?:मात्रा|कति|कितनी)|(?:\b(?:dawa|aushadhi|goli|tablet)\b[^?.!]{0,20}\b(?:matra|kati)\b)/i;
+  /(\b(?:dose|dosage)\b[^?.!]{0,40}\b(?:of|for|should|take|give|child|adult|paracetamol|medicine|drug)\b)|(\bhow (?:much|many)\s+(?:mg|ml|tablets?|pills?|medicine|drug|dose)\b)|(?:कति|कितनी|मात्रा|डोज)[^।.!?]{0,30}(?:औषधि|दवा|दवाई|गोली|ट्याब्लेट|पारासिटामोल|ibuprofen|paracetamol)|(?:औषधि|दवा|दवाई|गोली|ट्याब्लेट|पारासिटामोल|ibuprofen|paracetamol)[^।.!?]{0,40}(?:मात्रा|कति|कितनी|डोज|लेना|खाना|देना)|(?:\b(?:dawa|aushadhi|goli|tablet|paracetamol|ibuprofen)\b[^?.!]{0,40}\b(?:matra|kati|khana|dena)\b)/i;
 
 export const isDoseQuestion = (text: string): boolean => DOSE_QUESTION_RE.test(text.normalize('NFKC'));
 
@@ -330,7 +330,7 @@ export const detectScope = (text: string): DetectedScope => {
     /(डा\.?\s*अली|अली हैदर|राइन|अपोइन्टमेन्ट|अपॉइंटमेंट|सम्पर्क पृष्ठ|वेबसाइट|गोपनीयता|लगइन|प्रोफाइल)/.test(normalized) ||
     /\b(?:daaktar ali|daktar ali|ali haidar|appointment|sampark page|website|privacy page|login|profile)\b/i.test(normalized);
   const explicitClinical =
-    /\b(?:emergency care|prioritised|prioritized|triage|protocol|disease|symptom|symptoms|danger signs?|treatment of|management of|first aid|dose|dosage|medicine|medication|dengue|fever|breathing|airway|cpr|resuscitation|burn|snake bite|poisoning|stroke|seizure|pregnancy|child health)\b/i.test(normalized) ||
+    /\b(?:emergency care|emergency protocols?|prioritised|prioritized|triage|protocol|disease|symptom|symptoms|danger signs?|treatment of|management of|first aid|dose|dosage|medicine|medication|dengue|fever|breathing|airway|cpr|resuscitation|burn|snake bite|poisoning|stroke|seizure|pregnancy|child health)\b/i.test(normalized) ||
     /(आपतकालीन|आपातकालीन|प्राथमिकता|प्रोटोकल|उपचार|रोग|लक्षण|खतरा|औषधि|दवा|डेंगु|ज्वरो|बुखार|सास)/.test(normalized) ||
     /\b(?:aapatkaalin|priority|protocol|upachar|lakshan|khatara|dengue|jwaro|bukhar|saas|dawa)\b/i.test(normalized);
   if (explicitSite && explicitClinical) return 'mixed';

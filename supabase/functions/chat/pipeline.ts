@@ -475,7 +475,7 @@ const validateClaimsOutput = (
   const sentences = answer.split(/(?<=[.!?])\s+/).filter(Boolean);
   const kept: string[] = [];
   for (const sentence of sentences) {
-    clean = sentence.trim();
+    const clean = sentence.trim();
     if (!clean) continue;
     if (FORBIDDEN_CLAIM_RE.test(clean)) continue;
     const tokens = tokenizeLatin(clean);
@@ -687,6 +687,9 @@ export const runChatPipeline = async (input: PipelineInput): Promise<PipelineRes
     const name = (error as { name?: string } | null)?.name;
     if (name === 'TimeoutError' || name === 'AbortError') {
       return failResponse(504, 'timeout', lang);
+    }
+    if (error instanceof TypeError) {
+      return failResponse(503, 'unavailable', lang);
     }
     return failResponse(502, 'upstream_failed', lang);
   }

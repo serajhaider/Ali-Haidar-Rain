@@ -106,15 +106,16 @@ export const TERMINOLOGY_MAP: TerminologyEntry[] = [
   { canonical: 'burn', aliases: ['burn', 'burns', 'जले', 'पोले', 'जलन'] },
   { canonical: 'snake', aliases: ['snake', 'सर्प', 'साँप', 'साप'] },
   { canonical: 'poison', aliases: ['poison', 'poisoning', 'विष', 'जहर', 'bish', 'vis', 'zeher'] },
-  { canonical: 'stroke', aliases: ['stroke', 'स्ट्रोक', 'लकवा', 'paralysis'] },
+  { canonical: 'nepal', aliases: ['nepal', 'नेपाल', 'नेपालमा', 'नेपालमें'] },
+  { canonical: 'common', aliases: ['common', 'general', 'सामान्य', 'आम', 'साधारण', 'samanya', 'samany'] },
+  { canonical: 'cva', aliases: ['cva', 'cerebrovascular accident', 'cerebrovascular', 'stroke', 'cva definition', 'स्ट्रोक', 'लकवा', 'सेरेब्रोवैस्कुलर', 'सेरेब्रोवैस्कुलर एक्सीडेंट', 'मस्तिष्कीय संवहनी दुर्घटना', 'मस्तिष्क आघात', 'सेरेब्रल स्ट्रोक'] },
+  { canonical: 'stroke', aliases: ['stroke', 'स्ट्रोक', 'लकवा', 'paralysis', 'cerebrovascular accident', 'cva', 'मस्तिष्क आघात', 'ब्रेन स्ट्रोक'] },
   { canonical: 'heart attack', aliases: ['heart attack', 'myocardial infarction', 'हार्ट अट्याक', 'हृदयाघात'] },
-  { canonical: 'dose', aliases: ['dose', 'dosage', 'medicine', 'medication', 'tablet', 'औषधि', 'दवा', 'दवाई', 'मात्रा', 'aushadhi', 'dawa', 'dawai', 'matra'] },
-  { canonical: 'qualification', aliases: ['qualification', 'degree', 'mbbs', 'education', 'योग्यता', 'शिक्षा', 'डिग्री'] },
-  { canonical: 'experience', aliases: ['experience', 'internship', 'अनुभव', 'इन्टर्नशिप'] },
-  { canonical: 'clinic', aliases: ['clinic', 'hospital', 'क्लिनिक', 'अस्पताल'] },
-  { canonical: 'privacy', aliases: ['privacy', 'data', 'गोपनीयता', 'डाटा'] },
-  { canonical: 'submit', aliases: ['submit', 'submits', 'submitting', 'submission'] },
-  { canonical: 'enquiry', aliases: ['enquiry', 'enquire', 'inquiry', 'inquire', 'sodh'] },
+  { canonical: 'thermal burns', aliases: ['thermal burns', 'thermal burn', 'burns', 'burn', 'तापीय घाउ', 'तापीय जलन', 'थर्मल बर्न', 'थर्मल बर्न्स', 'जले', 'पोले', 'जलन'] },
+  { canonical: 'burn', aliases: ['burn', 'burns', 'जले', 'पोले', 'जलन'] },
+  { canonical: 'condition', aliases: ['condition', 'conditions', 'conditions list', 'अवस्था', 'अवस्थाहरू', 'स्थिति', 'स्थितियाँ', 'रोग', 'रोगहरू', 'आपतकालीन अवस्था', 'awasthaharu', 'awastha', 'avasthaharu'] },
+  { canonical: 'snake', aliases: ['snake', 'सर्प', 'साँप', 'साप'] },
+  { canonical: 'poison', aliases: ['poison', 'poisoning', 'विष', 'जहर', 'bish', 'vis', 'zeher'] },
 ];
 
 const PHRASE_ALIASES: Array<{ alias: string; canonical: string }> = TERMINOLOGY_MAP
@@ -153,6 +154,7 @@ export const STOPWORDS = new Set([
   'कसरी', 'कृपया', 'तपाईं', 'तपाई', 'मलाई', 'मुझे', 'हमें', 'हामीलाई', 'उसलाई', 'उनलाई', 'कहाँ',
   'कहिले', 'कुन', 'कुनै', 'कति', 'कसले', 'केहो', 'के हो', 'हो', 'छ', 'होइन', 'नहीं', 'नही',
   'है', 'हैं', 'हूँ', 'हूं', 'दिइन्छ', 'दी', 'जाती', 'फेर्न', 'लेने', 'रही', 'diinchha',
+  'कौन', 'सी', 'क्या',
 ]);
 
 export const stem = (word: string): string => {

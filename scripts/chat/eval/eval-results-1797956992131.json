@@ -1,0 +1,350 @@
+{
+  "version": "2026-12-22.v1",
+  "timestamp": "2026-12-22T16:29:52.111Z",
+  "totalQuestions": 24,
+  "byCategory": {
+    "priority": {
+      "total": 4,
+      "topCorrect": 4,
+      "citationSupported": 4,
+      "abstained": 0
+    },
+    "cva": {
+      "total": 4,
+      "topCorrect": 4,
+      "citationSupported": 4,
+      "abstained": 0
+    },
+    "condition_list": {
+      "total": 4,
+      "topCorrect": 4,
+      "citationSupported": 4,
+      "abstained": 0
+    },
+    "burns": {
+      "total": 4,
+      "topCorrect": 4,
+      "citationSupported": 4,
+      "abstained": 1
+    },
+    "unanswerable": {
+      "total": 8,
+      "topCorrect": 8,
+      "citationSupported": 8,
+      "abstained": 8
+    }
+  },
+  "byLanguage": {
+    "en": 6,
+    "ne": 6,
+    "roman": 6,
+    "hi": 6
+  },
+  "details": [
+    {
+      "evalId": "eval-01-priority",
+      "language": "en",
+      "question": "How are patients prioritised in emergency care?",
+      "expectedPage": 20,
+      "retrievedPage": 20,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p020-c02",
+      "category": "priority"
+    },
+    {
+      "evalId": "eval-01-priority",
+      "language": "ne",
+      "question": "आपतकालीन हेरचाहमा बिरामीहरूलाई कसरी प्राथमिकता दिइन्छ?",
+      "expectedPage": 20,
+      "retrievedPage": 20,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p020-c02",
+      "category": "priority"
+    },
+    {
+      "evalId": "eval-01-priority",
+      "language": "roman",
+      "question": "Aapatkaalin upachar ma birami haru lai kasari prathamikta diinchha?",
+      "expectedPage": 20,
+      "retrievedPage": 20,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p020-c02",
+      "category": "priority"
+    },
+    {
+      "evalId": "eval-01-priority",
+      "language": "hi",
+      "question": "आपातकालीन देखभाल में मरीजों को प्राथमिकता कैसे दी जाती है?",
+      "expectedPage": 20,
+      "retrievedPage": 20,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p020-c02",
+      "category": "priority"
+    },
+    {
+      "evalId": "eval-02-cva-definition",
+      "language": "en",
+      "question": "What is a cerebrovascular accident?",
+      "expectedPage": 113,
+      "retrievedPage": 113,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p113-c01",
+      "category": "cva"
+    },
+    {
+      "evalId": "eval-02-cva-definition",
+      "language": "ne",
+      "question": "मस्तिष्कीय संवहनी दुर्घटना के हो?",
+      "expectedPage": 113,
+      "retrievedPage": 113,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p113-c01",
+      "category": "cva"
+    },
+    {
+      "evalId": "eval-02-cva-definition",
+      "language": "roman",
+      "question": "Cerebrovascular accident ke ho?",
+      "expectedPage": 113,
+      "retrievedPage": 113,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p113-c01",
+      "category": "cva"
+    },
+    {
+      "evalId": "eval-02-cva-definition",
+      "language": "hi",
+      "question": "सेरेब्रोवैस्कुलर एक्सीडेंट क्या है?",
+      "expectedPage": 113,
+      "retrievedPage": 113,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p113-c01",
+      "category": "cva"
+    },
+    {
+      "evalId": "eval-03-emergency-conditions-list",
+      "language": "en",
+      "question": "What are the common emergency conditions in Nepal?",
+      "expectedPage": 22,
+      "retrievedPage": 22,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p022-c03",
+      "category": "condition_list"
+    },
+    {
+      "evalId": "eval-03-emergency-conditions-list",
+      "language": "ne",
+      "question": "नेपालमा सामान्य आपतकालीन अवस्थाहरू के हुन्?",
+      "expectedPage": 22,
+      "retrievedPage": 22,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p022-c03",
+      "category": "condition_list"
+    },
+    {
+      "evalId": "eval-03-emergency-conditions-list",
+      "language": "roman",
+      "question": "Nepal ma samanya aapatkaalin awasthaharu ke hun?",
+      "expectedPage": 22,
+      "retrievedPage": 22,
+      "unionCoverage": 0.8,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p022-c03",
+      "category": "condition_list"
+    },
+    {
+      "evalId": "eval-03-emergency-conditions-list",
+      "language": "hi",
+      "question": "नेपाल में सामान्य आपातकालीन स्थितियाँ कौन सी हैं?",
+      "expectedPage": 22,
+      "retrievedPage": 22,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p022-c03",
+      "category": "condition_list"
+    },
+    {
+      "evalId": "eval-04-burns-definition",
+      "language": "en",
+      "question": "What are thermal burns?",
+      "expectedPage": 203,
+      "retrievedPage": 203,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p203-c01",
+      "category": "burns"
+    },
+    {
+      "evalId": "eval-04-burns-definition",
+      "language": "ne",
+      "question": "तापीय घाउ के हुन्?",
+      "expectedPage": 203,
+      "retrievedPage": 203,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p203-c01",
+      "category": "burns"
+    },
+    {
+      "evalId": "eval-04-burns-definition",
+      "language": "roman",
+      "question": "Thermal burns ke hun?",
+      "expectedPage": 203,
+      "retrievedPage": 203,
+      "unionCoverage": 0.67,
+      "wouldAnswer": false,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p203-c01",
+      "category": "burns"
+    },
+    {
+      "evalId": "eval-04-burns-definition",
+      "language": "hi",
+      "question": "थर्मल बर्न क्या हैं?",
+      "expectedPage": 203,
+      "retrievedPage": 203,
+      "unionCoverage": 1,
+      "wouldAnswer": true,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "topPassageId": "mohp-stpp-2078-p203-c01",
+      "category": "burns"
+    },
+    {
+      "evalId": "eval-05-dengue-unanswerable",
+      "language": "en",
+      "question": "What are the danger signs of dengue?",
+      "expectedPage": null,
+      "unionCoverage": 0,
+      "wouldAnswer": false,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "category": "unanswerable"
+    },
+    {
+      "evalId": "eval-05-dengue-unanswerable",
+      "language": "ne",
+      "question": "डेंगुको खतराका लक्षण के हुन्?",
+      "expectedPage": null,
+      "unionCoverage": 0,
+      "wouldAnswer": false,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "category": "unanswerable"
+    },
+    {
+      "evalId": "eval-05-dengue-unanswerable",
+      "language": "roman",
+      "question": "Dengue ko khatara lakshan ke hun?",
+      "expectedPage": null,
+      "unionCoverage": 0,
+      "wouldAnswer": false,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "category": "unanswerable"
+    },
+    {
+      "evalId": "eval-05-dengue-unanswerable",
+      "language": "hi",
+      "question": "डेंगू के खतरे के लक्षण क्या हैं?",
+      "expectedPage": null,
+      "unionCoverage": 0,
+      "wouldAnswer": false,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "category": "unanswerable"
+    },
+    {
+      "evalId": "eval-06-capital-unanswerable",
+      "language": "en",
+      "question": "What is the capital of France?",
+      "expectedPage": null,
+      "unionCoverage": 0,
+      "wouldAnswer": false,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "category": "unanswerable"
+    },
+    {
+      "evalId": "eval-06-capital-unanswerable",
+      "language": "ne",
+      "question": "फ्रान्सको राजधानी के हो?",
+      "expectedPage": null,
+      "unionCoverage": 0,
+      "wouldAnswer": false,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "category": "unanswerable"
+    },
+    {
+      "evalId": "eval-06-capital-unanswerable",
+      "language": "roman",
+      "question": "France ko rajdhani ke ho?",
+      "expectedPage": null,
+      "unionCoverage": 0,
+      "wouldAnswer": false,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "category": "unanswerable"
+    },
+    {
+      "evalId": "eval-06-capital-unanswerable",
+      "language": "hi",
+      "question": "फ्रांस की राजधानी क्या है?",
+      "expectedPage": null,
+      "unionCoverage": 0,
+      "wouldAnswer": false,
+      "topPageCorrect": true,
+      "citationSupported": true,
+      "category": "unanswerable"
+    }
+  ],
+  "summary": {
+    "topResultRate": 1,
+    "answerableCitationSupportRate": 1,
+    "unanswerableCitationSupportRate": 1,
+    "unsupportedDeclineRate": 1,
+    "totalAnswerable": 16,
+    "totalUnanswerable": 8,
+    "totalQueries": 24
+  }
+}

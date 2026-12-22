@@ -444,6 +444,7 @@ for (let pageNo = 1; pageNo <= numPages; pageNo++) {
   const hasImages = imageCount > 0;
   const nativeChars = cleanedText.length;
   const letters = (cleanedText.match(/[A-Za-z]/g) || []).length;
+  const lowText = nativeChars < 110 || letters < 45;
   const compactRawText = rawText.replace(/\s+/g, '').toUpperCase();
   // Page 2 has a broken, unrelated hidden text layer ("National HIV Testing
   // and Treatment Guidelines 2020") on an otherwise blank page. Page 296 is a
@@ -454,7 +455,6 @@ for (let pageNo = 1; pageNo <= numPages; pageNo++) {
     (compactRawText.includes('NATIONALHIVTESTINGANDTREATMENTGUIDELINES') ||
       /NATIONAL\s+HIV\s+TESTING\s+AND\s+TREATMENT\s+GUIDELINES/i.test(cleanedText));
   const brokenTextLayer = hiddenUnrelated || /(?:\b[A-Z]\s+){6,}[A-Z]\b/.test(rawText.slice(0, 220));
-  const lowText = nativeChars < 110 || letters < 45;
   const ocrEligible = (hasImages || lowText) && !(overrides[pageNo] && overrides[pageNo].status === 'non_content');
 
   if (ocrEligible) ocrCandidates.push(pageNo);

@@ -30,8 +30,8 @@
     "partiallyIndexed": 196,
     "nonContent": 10,
     "unresolved": 0,
-    "pdfPassages": 457,
-    "publicPassages": 9,
+    "pdfPassages": 458,
+    "publicPassages": 10,
     "clinicalInternalPassages": 448,
     "quarantinedSegments": 2,
     "ocrCandidates": 18,
@@ -132,14 +132,21 @@
         "tableCandidate": false,
         "wideColumnLines": 0,
         "brokenTextLayer": true,
-        "hiddenUnrelated": false,
+        "hiddenUnrelated": true,
         "multiColumnCandidate": false
       },
       "section": null,
       "passageCount": 0,
       "publicPassages": 0,
       "internalPassages": 0,
-      "quarantinedSegments": [],
+      "quarantinedSegments": [
+        {
+          "id": "mohp-stpp-2078-p002-hidden-unrelated",
+          "page": 2,
+          "reason": "unrelated_hidden_text",
+          "text": "2 N A T I O N A L H I V T E S T I N G A N D T R E A T M E N T G U I D E L I N E S 2 0 2 0"
+        }
+      ],
       "ocr": {
         "processed": true,
         "candidate": false,
@@ -799,8 +806,8 @@
       },
       "section": "Neurological Emergencies: Coma, Seizures, Acute CNS Infections, Cerebrovascular",
       "passageCount": 4,
-      "publicPassages": 1,
-      "internalPassages": 3,
+      "publicPassages": 2,
+      "internalPassages": 2,
       "quarantinedSegments": [],
       "ocr": null,
       "reviewReasons": [
@@ -9319,24 +9326,16 @@
         "tableCandidate": false,
         "wideColumnLines": 0,
         "brokenTextLayer": true,
-        "hiddenUnrelated": true,
+        "hiddenUnrelated": false,
         "multiColumnCandidate": false
       },
       "section": "GINA (Global initiative for Asthma) guidelines 2019",
-      "passageCount": 0,
+      "passageCount": 1,
       "publicPassages": 0,
-      "internalPassages": 0,
-      "quarantinedSegments": [
-        {
-          "id": "mohp-stpp-2078-p296-c01-quarantine",
-          "page": 296,
-          "reason": "reviewed_quarantine",
-          "text": "23. GINA (Global initiative for Asthma) guidelines 2019 24. Signs and symptoms in clinical practice. First Edition. Devendra Richhariya 25. Revised WHO classification and treatment of childhood pneumonias in health facilities 2014. 26. Reproductive Health. Clinical protocol for medical officers. 2019. Government of Nepal. Ministry of Health and Population. 27. National HIV testing and treatment guidelines. May 2020. Government of Nepal. Ministry of Health and Population. National centre for AIDS and STD control."
-        }
-      ],
+      "internalPassages": 1,
+      "quarantinedSegments": [],
       "ocr": null,
       "reviewReasons": [
-        "Hidden text layer references an unrelated document; quarantined.",
         "Spaced/broken text layer pattern detected."
       ]
     },
