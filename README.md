@@ -29,9 +29,9 @@ A production-ready, full-stack medical portfolio and appointment enquiry website
 - **Routing:** React Router v6 (with SPA 404 fallback routing for GitHub Pages)
 - **Icons:** Lucide React
 - **Backend & Database:** Supabase (PostgreSQL with Row Level Security)
-- **Authentication:** Supabase Auth (Email & Password, public registration disabled)
-- **Email Notifications:** Server-side Supabase Edge Function (`send-notification`) with Resend (Optional, with graceful fallback)
 - **Authentication:** Supabase Auth native email OTP + Google OAuth, with RLS enforced by `public.is_admin()`
+- **Email Notifications:** Server-side Supabase Edge Function (`send-notification`) with Resend (optional, with graceful fallback)
+- **Chat Assistant:** Server-side Supabase Edge Function (`chat`) with BM25 retrieval over website content and the 298-page Nepal MoHP emergency care protocol PDF, plus an OpenAI-compatible LLM (see `docs/CHATBOT_PDF_REPORT.md`)
 - **Hosting:** GitHub Pages (Automated via GitHub Actions CI/CD)
 - **Domain:** Custom Nepali Domain (`.com.np`)
 
@@ -210,23 +210,34 @@ Sensitive operations run in Supabase Edge Functions under `supabase/functions/`:
 | --- | --- | --- |
 | `check-email` | Returns only `{ exists: boolean }` for login screen routing | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (auto-injected by Supabase) |
 | `send-notification` | Sends appointment/contact notification emails via Resend | `RESEND_API_KEY`, `NOTIFICATION_FROM_EMAIL`, `DOCTOR_EMAIL` (plus auto-injected `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) |
+| `chat` | Website + PDF-grounded chat assistant (public widget) | `LLM_API_KEY` (required), optional `LLM_MODEL` (default `gpt-4o-mini`) and `LLM_API_URL` (default OpenAI chat completions URL) |
 
 1. Deploy the functions from the project root (Supabase CLI):
    ```bash
    supabase functions deploy check-email
    supabase functions deploy send-notification
+   supabase functions deploy chat
    ```
 2. Set secrets server-side only:
    ```bash
    supabase secrets set RESEND_API_KEY=re_xxxxxxxxxxxx \
      NOTIFICATION_FROM_EMAIL="Dr. Ali Haidar Portal <notifications@yourdomain>" \
-     DOCTOR_EMAIL=doctor@example.com
+     DOCTOR_EMAIL=doctor@example.com \
+     LLM_API_KEY=your-llm-provider-api-key
    ```
    `NOTIFICATION_FROM_EMAIL` must be an address on a domain verified in Resend.
+   Optionally set `LLM_MODEL` and `LLM_API_URL` if you use a different OpenAI-compatible provider.
 3. `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` belong in **Supabase Dashboard -> Authentication -> Providers -> Google**, not in any `.env` or `VITE_` variable.
 4. Never put the service role key, Resend key, Google client secret, or any LLM key in frontend environment variables. Edge Function secrets are never bundled into the browser.
 
-> If `send-notification` is not configured, form submissions are still saved to Supabase; the email notification simply fails gracefully on the server.
+> If `send-notification` is not configured, form submissions are still saved to Supabase; the email notification simply fails gracefully on the server. If `LLM_API_KEY` is not configured, the chat widget shows an unavailable message and points visitors to Contact/Appointment.
+
+### Chat assistant details
+
+- **Grounding:** answers come only from website content plus the attached 298-page Nepal MoHP "Standard Treatment Protocol of Emergency Health Service Package" PDF. The `chat` function retrieves only the top BM25-matched chunks (never the whole PDF) and sends them to the LLM with strict instructions not to diagnose, give personal medical advice, or use outside knowledge. Out-of-scope questions get a fixed reply pointing to Contact/Appointment.
+- **PDF extraction:** see `docs/CHATBOT_PDF_REPORT.md` for OCR/vision handling of low-text and image-heavy pages and the list of pages excluded for having no usable content (pages 2, 3, 4, 6, 53, 54, 271, 297, 298).
+- **Rate limiting:** requests are limited to 15 per 5 minutes per client IP. The `chat` Edge Function stores only a SHA-256 hash of the IP in `public.chat_rate_limits` (service-role only) via `consume_chat_rate_limit`, with a best-effort in-memory fallback if the database call fails. Re-run `supabase/schema.sql` (Section 12) to create the table/function. For additional protection, you can also add Supabase/Cloudflare gateway limits.
+- **History:** chat history is kept in browser memory only for the current page session and is never written to the database. The widget shows its disclaimer each time the panel is opened.
 
 ---
 

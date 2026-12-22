@@ -430,3 +430,52 @@ DROP TABLE IF EXISTS public.otp_codes;
 -- Admin checks elsewhere use public.is_admin(), which reads this role column.
 -- The protect_profile_columns trigger allows this SQL-editor update because
 -- auth.uid() is NULL in the SQL editor.
+
+-- ==============================================================================
+-- 12. CHAT RATE LIMITING
+-- ==============================================================================
+-- Durable, service-role-only rate limiting for the public `chat` Edge Function.
+-- Stores only a SHA-256 hash of the client IP, never the raw IP address.
+CREATE TABLE IF NOT EXISTS public.chat_rate_limits (
+    key_hash TEXT PRIMARY KEY,
+    request_count INTEGER NOT NULL DEFAULT 0,
+    window_start TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.chat_rate_limits ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.chat_rate_limits FROM PUBLIC, anon, authenticated;
+GRANT ALL ON public.chat_rate_limits TO service_role;
+
+CREATE OR REPLACE FUNCTION public.consume_chat_rate_limit(
+    p_key TEXT,
+    p_limit INTEGER DEFAULT 15,
+    p_window_seconds INTEGER DEFAULT 300
+)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    v_now TIMESTAMPTZ := now();
+    v_count INTEGER;
+BEGIN
+    INSERT INTO public.chat_rate_limits (key_hash, request_count, window_start)
+    VALUES (left(coalesce(p_key, 'unknown'), 128), 1, v_now)
+    ON CONFLICT (key_hash) DO UPDATE
+    SET request_count = CASE
+            WHEN public.chat_rate_limits.window_start < v_now - make_interval(secs => p_window_seconds) THEN 1
+            ELSE public.chat_rate_limits.request_count + 1
+        END,
+        window_start = CASE
+            WHEN public.chat_rate_limits.window_start < v_now - make_interval(secs => p_window_seconds) THEN v_now
+            ELSE public.chat_rate_limits.window_start
+        END
+    RETURNING request_count INTO v_count;
+
+    RETURN v_count <= p_limit;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.consume_chat_rate_limit(TEXT, INTEGER, INTEGER) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.consume_chat_rate_limit(TEXT, INTEGER, INTEGER) TO service_role;

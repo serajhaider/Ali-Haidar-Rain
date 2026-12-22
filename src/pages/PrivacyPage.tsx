@@ -56,6 +56,16 @@ export const PrivacyPage: React.FC = () => {
                 (such as city or bio) are stored only for your account.
               </li>
               <li>
+                <strong>Chat assistant:</strong> messages you type into the chat widget are sent to
+                a server-side Supabase Edge Function to retrieve relevant passages from this website
+                and the attached Nepal Ministry of Health and Population emergency care protocol
+                PDF, and are processed by an external AI model provider to generate a reply. Chat
+                messages are not stored in this website's database and the chat history exists only
+                in your browser's memory for the current session (it clears when you refresh or
+                close the page). Please do not enter personal health details, identification
+                numbers, or sensitive medical records into the chat.
+              </li>
+              <li>
                 <strong>Technical data:</strong> the authentication provider stores a session token in
                 your browser so you can stay signed in. This site does not use advertising trackers
                 or third-party analytics cookies.
@@ -68,6 +78,7 @@ export const PrivacyPage: React.FC = () => {
               <li>To reply to general or professional messages sent through the contact form.</li>
               <li>To operate the optional member profile and administrator sign-in securely.</li>
               <li>To notify the doctor's desk by email that a new enquiry or message was submitted.</li>
+              <li>To answer questions asked through the chat assistant using only the website and the attached Nepal MoHP emergency care protocol PDF.</li>
             </ul>
 
             <h2>4. Important health information notice</h2>
@@ -93,8 +104,10 @@ export const PrivacyPage: React.FC = () => {
             <p>
               Your information is not sold or shared for marketing. It is processed by service
               providers needed to run this website: Supabase (database, authentication, and server
-              functions), Google (only if you choose "Continue with Google"), and Resend (for
-              sending notification emails). These providers process data on behalf of the website
+              functions), Google (only if you choose "Continue with Google"), Resend (for
+              sending notification emails), and the external AI model provider used by the chat
+              Edge Function to generate replies from the retrieved website and PDF passages. These
+              providers process data on behalf of the website
               under their own security safeguards.
             </p>
 
