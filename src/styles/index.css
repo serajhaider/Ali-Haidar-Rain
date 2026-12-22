@@ -1753,6 +1753,32 @@ textarea {
   margin-top: 2.5rem;
 }
 
+/* CSS-only sapphire/brass breathing glow for the experience CTA.
+   Animates box-shadow only: no layout shift, no geometry change, and text/
+   background colors stay untouched so contrast is unchanged. */
+.experience-glow-cta {
+  box-shadow:
+    0 4px 14px -6px rgba(38, 72, 214, 0.26),
+    0 0 12px rgba(201, 139, 28, 0.16);
+  animation: experience-cta-glow-breathe 2.8s ease-in-out infinite;
+  will-change: box-shadow;
+}
+
+@keyframes experience-cta-glow-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 4px 14px -6px rgba(38, 72, 214, 0.26),
+      0 0 12px rgba(201, 139, 28, 0.14);
+  }
+  50% {
+    box-shadow:
+      0 6px 22px -4px rgba(38, 72, 214, 0.52),
+      0 0 0 4px rgba(38, 72, 214, 0.12),
+      0 0 24px 4px rgba(201, 139, 28, 0.42);
+  }
+}
+
 .article-card {
   display: flex;
   flex-direction: column;
@@ -5644,6 +5670,18 @@ a.contact-value:hover {
   .btn:hover,
   .doctor-portrait-frame:hover {
     transform: none;
+  }
+
+  .experience-glow-cta {
+    animation: none;
+    will-change: auto;
+    box-shadow:
+      0 4px 14px -6px rgba(38, 72, 214, 0.26),
+      0 0 12px rgba(201, 139, 28, 0.16);
+  }
+
+  .experience-glow-cta:hover:not(:disabled) {
+    box-shadow: var(--shadow-md);
   }
 }
 

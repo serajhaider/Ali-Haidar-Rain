@@ -73,7 +73,7 @@ export const ExperiencePreview: React.FC = () => {
         </div>
 
         <div className="section-cta-center">
-          <Link to="/experience" className="btn btn-secondary">
+          <Link to="/experience" className="btn btn-secondary experience-glow-cta">
             <span>Explore Detailed Experience Timeline</span>
             <ArrowRight size={18} />
           </Link>
