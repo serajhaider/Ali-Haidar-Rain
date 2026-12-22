@@ -2,6 +2,19 @@
 -- DR. ALI HAIDAR RAIN (MBBS) - PORTFOLIO DATABASE SCHEMA
 -- Supabase PostgreSQL Schema with Row Level Security (RLS)
 -- ==============================================================================
+-- SECURITY NOTES
+-- 1. Admin authorization is checked ONLY through public.is_admin(), which reads
+--    profiles.role = 'admin' for auth.uid(). The frontend never hardcodes an
+--    administrator email address.
+-- 2. Public users can INSERT appointment enquiries and contact messages, but
+--    cannot read, update, or delete them. Only administrators can read/modify
+--    patient records.
+-- 3. Users can read/update/insert only their own profile. The role column is
+--    protected by BOTH an INSERT WITH CHECK and a BEFORE UPDATE trigger.
+-- 4. Email OTP sign-in uses Supabase Auth's native email OTP (auth.users +
+--    auth.sessions). The former custom public.otp_codes table is removed
+--    because its anon SELECT/UPDATE policies exposed live login codes.
+-- ==============================================================================
 
 -- 1. EXTENSIONS
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
@@ -16,7 +29,151 @@ END;
 $$ language 'plpgsql';
 
 -- ==============================================================================
--- 3. APPOINTMENTS TABLE
+-- 3. PROFILES TABLE (created first so is_admin() can safely reference it)
+-- Stores user profile data for authenticated users.
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS public.profiles (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+    full_name VARCHAR(150),
+    email VARCHAR(255) NOT NULL,
+    phone VARCHAR(30),
+    date_of_birth DATE,
+    gender VARCHAR(30),
+    city VARCHAR(100),
+    bio TEXT,
+    avatar_url TEXT,
+    role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+CREATE INDEX IF NOT EXISTS idx_profiles_user_id ON public.profiles(user_id);
+CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);
+CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
+
+DROP TRIGGER IF EXISTS set_profiles_updated_at ON public.profiles;
+CREATE TRIGGER set_profiles_updated_at
+    BEFORE UPDATE ON public.profiles
+    FOR EACH ROW
+    EXECUTE FUNCTION update_updated_at_column();
+
+-- ------------------------------------------------------------------------------
+-- 3a. is_admin() SECURITY DEFINER helper
+-- Reads profiles.role = 'admin' for the current JWT user. Because this runs as
+-- the function owner (postgres) it bypasses RLS and avoids infinite recursion
+-- when profiles policies call it.
+-- ------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT EXISTS (
+        SELECT 1
+        FROM public.profiles
+        WHERE user_id = auth.uid()
+          AND role = 'admin'
+    );
+$$;
+
+REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated, service_role;
+
+-- ------------------------------------------------------------------------------
+-- 3b. Protect immutable/privileged profile columns from self-service updates.
+-- Any authenticated non-admin who tries to change role, user_id, or email has
+-- the attempted change silently reset to the previous value. Service-role and
+-- SQL-editor sessions have auth.uid() = NULL and are allowed through.
+-- ------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.protect_profile_columns()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public
+AS $$
+BEGIN
+    IF auth.uid() IS NOT NULL AND NOT public.is_admin() THEN
+        NEW.user_id := OLD.user_id;
+        NEW.email := OLD.email;
+        IF NEW.role IS DISTINCT FROM OLD.role THEN
+            NEW.role := OLD.role;
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_profile_columns ON public.profiles;
+CREATE TRIGGER protect_profile_columns
+    BEFORE UPDATE ON public.profiles
+    FOR EACH ROW
+    EXECUTE FUNCTION public.protect_profile_columns();
+
+-- Defense-in-depth: replace the table-level UPDATE grant with an explicit column
+-- whitelist so role, email, user_id, and timestamps cannot be written by users.
+-- The trigger above remains the authoritative guard for any privileged role.
+REVOKE UPDATE ON public.profiles FROM authenticated;
+GRANT UPDATE (full_name, phone, date_of_birth, gender, city, bio, avatar_url, updated_at)
+    ON public.profiles TO authenticated;
+
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+-- Users can read their own profile; administrators can read all profiles.
+DROP POLICY IF EXISTS "Users can view own profile" ON public.profiles;
+DROP POLICY IF EXISTS "Admins can view all profiles" ON public.profiles;
+DROP POLICY IF EXISTS "Users can view own profile or admin views all" ON public.profiles;
+CREATE POLICY "Users can view own profile or admin views all"
+    ON public.profiles FOR SELECT
+    TO authenticated
+    USING (auth.uid() = user_id OR public.is_admin());
+
+-- Users can insert only their own profile and only with role = 'user' (or NULL,
+-- which falls back to the column default 'user'). Prevents role self-escalation.
+DROP POLICY IF EXISTS "Users can insert own profile" ON public.profiles;
+CREATE POLICY "Users can insert own profile"
+    ON public.profiles FOR INSERT
+    TO authenticated
+    WITH CHECK (
+        auth.uid() = user_id
+        AND (role = 'user' OR role IS NULL)
+    );
+
+-- Users can update only their own profile. Role changes are blocked by the
+-- protect_profile_columns trigger above.
+DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
+CREATE POLICY "Users can update own profile"
+    ON public.profiles FOR UPDATE
+    TO authenticated
+    USING (auth.uid() = user_id)
+    WITH CHECK (auth.uid() = user_id);
+
+-- Auto-create profile on new user signup (works for email OTP and Google OAuth)
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+    INSERT INTO public.profiles (user_id, email, full_name, avatar_url, role)
+    VALUES (
+        NEW.id,
+        NEW.email,
+        COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.raw_user_meta_data->>'name', ''),
+        COALESCE(NEW.raw_user_meta_data->>'avatar_url', NEW.raw_user_meta_data->>'picture', NULL),
+        'user'
+    )
+    ON CONFLICT (user_id) DO NOTHING;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+    AFTER INSERT ON auth.users
+    FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- ==============================================================================
+-- 4. APPOINTMENTS TABLE
 -- Stores patient appointment enquiry requests.
 -- Note: An enquiry does not automatically book an appointment.
 -- ==============================================================================
@@ -48,7 +205,7 @@ CREATE TRIGGER set_appointments_updated_at
     EXECUTE FUNCTION update_updated_at_column();
 
 -- ==============================================================================
--- 4. MESSAGES TABLE
+-- 5. MESSAGES TABLE
 -- Stores contact enquiries from the website contact page.
 -- ==============================================================================
 CREATE TABLE IF NOT EXISTS public.messages (
@@ -75,7 +232,7 @@ CREATE TRIGGER set_messages_updated_at
     EXECUTE FUNCTION update_updated_at_column();
 
 -- ==============================================================================
--- 5. ARTICLES TABLE
+-- 6. ARTICLES TABLE
 -- Medical health education articles published by Dr. Ali Haidar Rain.
 -- ==============================================================================
 CREATE TABLE IF NOT EXISTS public.articles (
@@ -108,7 +265,7 @@ CREATE TRIGGER set_articles_updated_at
     EXECUTE FUNCTION update_updated_at_column();
 
 -- ==============================================================================
--- 6. ROW LEVEL SECURITY (RLS) POLICIES
+-- 7. ROW LEVEL SECURITY (RLS) POLICIES
 -- ==============================================================================
 
 -- Enable RLS on all tables
@@ -118,76 +275,76 @@ ALTER TABLE public.articles ENABLE ROW LEVEL SECURITY;
 
 -- ------------------------------------------------------------------------------
 -- Appointments RLS:
--- 1. Anyone (public anonymous) can insert an appointment enquiry.
--- 2. Only authenticated administrators can view, update, or delete appointments.
+-- 1. Anyone (public anonymous) can insert a pending appointment enquiry.
+-- 2. Only administrators (public.is_admin()) can view, update, or delete.
 -- ------------------------------------------------------------------------------
 DROP POLICY IF EXISTS "Public can submit appointment enquiries" ON public.appointments;
 CREATE POLICY "Public can submit appointment enquiries"
     ON public.appointments
     FOR INSERT
     TO anon, authenticated
-    WITH CHECK (true);
+    WITH CHECK (status = 'pending' AND admin_notes IS NULL);
 
 DROP POLICY IF EXISTS "Authenticated admin can view appointments" ON public.appointments;
 CREATE POLICY "Authenticated admin can view appointments"
     ON public.appointments
     FOR SELECT
     TO authenticated
-    USING (true);
+    USING (public.is_admin());
 
 DROP POLICY IF EXISTS "Authenticated admin can update appointments" ON public.appointments;
 CREATE POLICY "Authenticated admin can update appointments"
     ON public.appointments
     FOR UPDATE
     TO authenticated
-    USING (true)
-    WITH CHECK (true);
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
 
 DROP POLICY IF EXISTS "Authenticated admin can delete appointments" ON public.appointments;
 CREATE POLICY "Authenticated admin can delete appointments"
     ON public.appointments
     FOR DELETE
     TO authenticated
-    USING (true);
+    USING (public.is_admin());
 
 -- ------------------------------------------------------------------------------
 -- Messages RLS:
--- 1. Anyone (public anonymous) can submit a contact message.
--- 2. Only authenticated administrators can view, mark read, or delete messages.
+-- 1. Anyone (public anonymous) can submit a contact message (unread by default).
+-- 2. Only administrators can view, mark read, or delete messages.
 -- ------------------------------------------------------------------------------
 DROP POLICY IF EXISTS "Public can submit contact messages" ON public.messages;
 CREATE POLICY "Public can submit contact messages"
     ON public.messages
     FOR INSERT
     TO anon, authenticated
-    WITH CHECK (true);
+    WITH CHECK (is_read = false);
 
 DROP POLICY IF EXISTS "Authenticated admin can view messages" ON public.messages;
 CREATE POLICY "Authenticated admin can view messages"
     ON public.messages
     FOR SELECT
     TO authenticated
-    USING (true);
+    USING (public.is_admin());
 
 DROP POLICY IF EXISTS "Authenticated admin can update messages" ON public.messages;
 CREATE POLICY "Authenticated admin can update messages"
     ON public.messages
     FOR UPDATE
     TO authenticated
-    USING (true)
-    WITH CHECK (true);
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
 
 DROP POLICY IF EXISTS "Authenticated admin can delete messages" ON public.messages;
 CREATE POLICY "Authenticated admin can delete messages"
     ON public.messages
     FOR DELETE
     TO authenticated
-    USING (true);
+    USING (public.is_admin());
 
 -- ------------------------------------------------------------------------------
 -- Articles RLS:
 -- 1. Public can read articles that are marked published.
--- 2. Authenticated administrators can read all, create, update, and delete.
+-- 2. Only administrators can read drafts, create, update, or delete articles.
 -- ------------------------------------------------------------------------------
 DROP POLICY IF EXISTS "Public can read published articles" ON public.articles;
 CREATE POLICY "Public can read published articles"
@@ -201,11 +358,11 @@ CREATE POLICY "Authenticated admin full access to articles"
     ON public.articles
     FOR ALL
     TO authenticated
-    USING (true)
-    WITH CHECK (true);
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
 
 -- ==============================================================================
--- 7. INITIAL SAMPLE ARTICLES (SEED DATA)
+-- 8. INITIAL SAMPLE ARTICLES (SEED DATA)
 -- Evidence-based preventive health education articles relevant to Nepal.
 -- ==============================================================================
 INSERT INTO public.articles (title, slug, excerpt, content, category, read_time, author_name, is_published)
@@ -243,118 +400,17 @@ VALUES
 ON CONFLICT (slug) DO NOTHING;
 
 -- ==============================================================================
--- 8. PROFILES TABLE
--- Stores user profile data for authenticated users.
+-- 9. DEPRECATED CUSTOM OTP TABLE — REMOVED
 -- ==============================================================================
-CREATE TABLE IF NOT EXISTS public.profiles (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
-    full_name VARCHAR(150),
-    email VARCHAR(255) NOT NULL,
-    phone VARCHAR(30),
-    date_of_birth DATE,
-    gender VARCHAR(30),
-    city VARCHAR(100),
-    bio TEXT,
-    avatar_url TEXT,
-    role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
-);
-
-CREATE INDEX IF NOT EXISTS idx_profiles_user_id ON public.profiles(user_id);
-CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);
-CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
-
-DROP TRIGGER IF EXISTS set_profiles_updated_at ON public.profiles;
-CREATE TRIGGER set_profiles_updated_at
-    BEFORE UPDATE ON public.profiles
-    FOR EACH ROW
-    EXECUTE FUNCTION update_updated_at_column();
-
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
-
--- Users can read and update their own profile
-DROP POLICY IF EXISTS "Users can view own profile" ON public.profiles;
-CREATE POLICY "Users can view own profile"
-    ON public.profiles FOR SELECT
-    TO authenticated
-    USING (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
-CREATE POLICY "Users can update own profile"
-    ON public.profiles FOR UPDATE
-    TO authenticated
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can insert own profile" ON public.profiles;
-CREATE POLICY "Users can insert own profile"
-    ON public.profiles FOR INSERT
-    TO authenticated
-    WITH CHECK (auth.uid() = user_id);
-
--- Auto-create profile on new user signup
-CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER AS $$
-BEGIN
-  INSERT INTO public.profiles (user_id, email, full_name, avatar_url, role)
-  VALUES (
-    NEW.id,
-    NEW.email,
-    COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.raw_user_meta_data->>'name', ''),
-    COALESCE(NEW.raw_user_meta_data->>'avatar_url', NEW.raw_user_meta_data->>'picture', NULL),
-    'user'
-  )
-  ON CONFLICT (user_id) DO NOTHING;
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
-
-DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
-CREATE TRIGGER on_auth_user_created
-  AFTER INSERT ON auth.users
-  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
-
--- ==============================================================================
--- 9. OTP CODES TABLE
--- Stores email OTP codes for passwordless login.
--- ==============================================================================
-CREATE TABLE IF NOT EXISTS public.otp_codes (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    email VARCHAR(255) NOT NULL,
-    code VARCHAR(6) NOT NULL,
-    expires_at TIMESTAMPTZ NOT NULL,
-    is_used BOOLEAN NOT NULL DEFAULT false,
-    attempts INTEGER NOT NULL DEFAULT 0,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
-);
-
-CREATE INDEX IF NOT EXISTS idx_otp_codes_email ON public.otp_codes(email);
-CREATE INDEX IF NOT EXISTS idx_otp_codes_expires_at ON public.otp_codes(expires_at);
-
-ALTER TABLE public.otp_codes ENABLE ROW LEVEL SECURITY;
-
--- Allow anon users to insert OTP requests (rate limited in app layer)
-DROP POLICY IF EXISTS "Anon can insert OTP" ON public.otp_codes;
-CREATE POLICY "Anon can insert OTP"
-    ON public.otp_codes FOR INSERT
-    TO anon, authenticated
-    WITH CHECK (true);
-
--- Allow anon users to read and update OTPs (for verification)
-DROP POLICY IF EXISTS "Anon can read own OTP" ON public.otp_codes;
-CREATE POLICY "Anon can read own OTP"
-    ON public.otp_codes FOR SELECT
-    TO anon, authenticated
-    USING (true);
-
-DROP POLICY IF EXISTS "Anon can update own OTP" ON public.otp_codes;
-CREATE POLICY "Anon can update own OTP"
-    ON public.otp_codes FOR UPDATE
-    TO anon, authenticated
-    USING (true)
-    WITH CHECK (true);
+-- The app now uses Supabase Auth's native email OTP (signInWithOtp / verifyOtp).
+-- Supabase stores and verifies OTPs inside auth.users / auth.one_time_tokens
+-- server-side; no public application table is needed.
+--
+-- The old public.otp_codes table had anon SELECT and UPDATE policies with
+-- USING (true), which allowed anyone to read live login codes or reset attempts.
+-- Applying this section removes that exposure. OTPs are short-lived and safe
+-- to discard; no persistent user data lives in this table.
+DROP TABLE IF EXISTS public.otp_codes;
 
 -- ==============================================================================
 -- 10. STORAGE BUCKET (run in Supabase Dashboard > Storage, or via CLI)
@@ -364,22 +420,13 @@ CREATE POLICY "Anon can update own OTP"
 -- Or via SQL:
 -- INSERT INTO storage.buckets (id, name, public) VALUES ('avatars', 'avatars', true) ON CONFLICT DO NOTHING;
 
-
 -- ==============================================================================
 -- 11. ADMIN USER ELEVATION & PERMISSIONS
 -- ==============================================================================
--- To promote Dr. Ali Haidar Rain to administrator, run:
+-- To promote Dr. Ali Haidar Rain to administrator, run this as the database
+-- owner / SQL editor (NOT from the browser client):
 -- UPDATE public.profiles SET role = 'admin' WHERE email = 'alihaidarrain98@gmail.com';
-
--- Allow administrators to view all registered patient profiles:
-DROP POLICY IF EXISTS "Admins can view all profiles" ON public.profiles;
-CREATE POLICY "Admins can view all profiles"
-    ON public.profiles FOR SELECT
-    TO authenticated
-    USING (
-      auth.uid() = user_id OR
-      EXISTS (
-        SELECT 1 FROM public.profiles
-        WHERE user_id = auth.uid() AND role = 'admin'
-      )
-    );
+--
+-- Admin checks elsewhere use public.is_admin(), which reads this role column.
+-- The protect_profile_columns trigger allows this SQL-editor update because
+-- auth.uid() is NULL in the SQL editor.

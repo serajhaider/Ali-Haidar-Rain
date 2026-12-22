@@ -123,12 +123,10 @@ export const OtpPage: React.FC = () => {
 
         if (result.isNewUser || isNew) {
           navigate('/profile/create');
+        } else if (result.profile.role === 'admin') {
+          navigate('/admin');
         } else {
-          if (result.profile.role === 'admin' || email === 'alihaidarrain98@gmail.com') {
-            navigate('/admin');
-          } else {
-            navigate('/profile');
-          }
+          navigate('/profile');
         }
       } else {
         setError(result.error || 'Invalid or expired code. Please try again.');
@@ -295,7 +293,7 @@ export const OtpPage: React.FC = () => {
             </form>
 
             <p className="auth-footnote">
-              Codes are valid for 10 minutes. A maximum of 5 incorrect attempts is allowed.
+              Enter the most recent 6-digit code sent to your email. If it expires, request a new code.
             </p>
           </div>
         </div>

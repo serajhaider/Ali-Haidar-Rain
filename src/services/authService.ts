@@ -1,5 +1,4 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { sendOtpEmail } from './emailService';
 
 export interface UserProfile {
   id?: string;
@@ -17,143 +16,91 @@ export interface UserProfile {
   updated_at?: string;
 }
 
-// In-memory fallback cache for development/offline test resiliency
-interface CachedOtp {
-  email: string;
-  code: string;
-  expiresAt: number;
-  attempts: number;
-  isUsed: boolean;
-  createdAt: number;
-}
-const localOtpCache: CachedOtp[] = [];
-const localProfileCache = new Map<string, UserProfile>();
+const AUTH_NOT_CONFIGURED =
+  'Authentication service is not configured. Please contact the site administrator.';
+
+const requireSupabase = () => {
+  if (!isSupabaseConfigured()) {
+    throw new Error(AUTH_NOT_CONFIGURED);
+  }
+};
+
+const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+const mapAuthError = (message?: string): string => {
+  const raw = (message || '').trim();
+  const lower = raw.toLowerCase();
+  if (lower.includes('rate limit') || lower.includes('security purposes') || lower.includes('too many')) {
+    return 'Too many verification requests. Please wait a few minutes before requesting a new code.';
+  }
+  if (lower.includes('expired') || lower.includes('invalid')) {
+    return 'This verification code is invalid or has expired. Please request a new code.';
+  }
+  return raw || 'Verification failed. Please try again.';
+};
 
 /**
- * Check whether an email is already registered in the profiles table.
+ * Check whether an email is already registered in profiles.
+ * Uses the server-side `check-email` Edge Function (service role) because
+ * profiles is protected by RLS and cannot be queried by anonymous clients.
+ * Returns false on transient failure so login can still proceed; the real
+ * new/returning decision is made after Supabase verifies the OTP.
  */
 export const checkEmailExists = async (email: string): Promise<boolean> => {
-  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedEmail = normalizeEmail(email);
+  if (!normalizedEmail || !isSupabaseConfigured()) return false;
 
-  if (isSupabaseConfigured()) {
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, email')
-        .eq('email', normalizedEmail)
-        .maybeSingle();
-
-      if (!error && data) {
-        return true;
-      }
-    } catch (err) {
-      console.warn('Supabase profile check error, falling back to cache:', err);
+  try {
+    const { data, error } = await supabase.functions.invoke('check-email', {
+      body: { email: normalizedEmail },
+    });
+    if (error) {
+      console.warn('check-email function unavailable:', error.message || error);
+      return false;
     }
+    return Boolean((data as { exists?: boolean } | null)?.exists);
+  } catch (err) {
+    console.warn('check-email function exception:', err);
+    return false;
   }
-
-  // Check local profile cache
-  return Array.from(localProfileCache.values()).some(
-    (p) => p.email.toLowerCase() === normalizedEmail
-  );
 };
 
 /**
- * Send a 6-digit OTP to the user's email.
- * Enforces rate limiting (max 3 requests per 10 minutes) and 10-minute expiry.
+ * Send a native Supabase email OTP (6-digit token / magic link).
+ * Supabase Auth stores the code server-side, enforces its own rate limits,
+ * and never exposes the OTP through an application table or the client bundle.
+ * Configure the Supabase Auth email template to include {{ .Token }} so the
+ * email shows the 6-digit code accepted by the OTP page.
  */
-export const sendOtp = async (
-  email: string
-): Promise<{ success: boolean; error?: string; devCode?: string }> => {
+export const sendOtp = async (email: string): Promise<{ success: boolean; error?: string }> => {
   try {
-    const normalizedEmail = email.trim().toLowerCase();
-    const now = Date.now();
-    const tenMinutesAgoMs = now - 10 * 60 * 1000;
-    const tenMinutesAgoIso = new Date(tenMinutesAgoMs).toISOString();
-
-    // 1. Rate limiting check (max 3 per 10 minutes per email)
-    if (isSupabaseConfigured()) {
-      try {
-        const { count, error: countError } = await supabase
-          .from('otp_codes')
-          .select('id', { count: 'exact', head: true })
-          .eq('email', normalizedEmail)
-          .gte('created_at', tenMinutesAgoIso);
-
-        if (!countError && (count ?? 0) >= 3) {
-          return {
-            success: false,
-            error: 'Too many OTP requests. Please wait 10 minutes before requesting a new code.',
-          };
-        }
-      } catch (err) {
-        console.warn('Rate limit query warning:', err);
-      }
+    requireSupabase();
+    const normalizedEmail = normalizeEmail(email);
+    if (!normalizedEmail) {
+      return { success: false, error: 'Please enter a valid email address.' };
     }
 
-    // Check local rate limit fallback
-    const recentLocalCount = localOtpCache.filter(
-      (entry) => entry.email === normalizedEmail && entry.createdAt >= tenMinutesAgoMs
-    ).length;
-
-    if (recentLocalCount >= 3) {
-      return {
-        success: false,
-        error: 'Too many OTP requests. Please wait 10 minutes before requesting a new code.',
-      };
-    }
-
-    // 2. Generate cryptographically strong 6-digit OTP code
-    const randomArray = new Uint32Array(1);
-    crypto.getRandomValues(randomArray);
-    const code = (100000 + (randomArray[0] % 900000)).toString();
-    const expiresAtIso = new Date(now + 10 * 60 * 1000).toISOString();
-
-    // 3. Save to Supabase otp_codes table
-    if (isSupabaseConfigured()) {
-      try {
-        const { error: insertError } = await supabase.from('otp_codes').insert([
-          {
-            email: normalizedEmail,
-            code,
-            expires_at: expiresAtIso,
-            attempts: 0,
-            is_used: false,
-          },
-        ]);
-
-        if (insertError) {
-          console.warn('Could not insert OTP into Supabase table:', insertError.message);
-        }
-      } catch (err) {
-        console.warn('Supabase OTP insert exception:', err);
-      }
-    }
-
-    // Store in local cache as fallback
-    localOtpCache.push({
+    const { error } = await supabase.auth.signInWithOtp({
       email: normalizedEmail,
-      code,
-      expiresAt: now + 10 * 60 * 1000,
-      attempts: 0,
-      isUsed: false,
-      createdAt: now,
+      options: {
+        shouldCreateUser: true,
+      },
     });
 
-    // 4. Dispatch branded email notification
-    await sendOtpEmail(normalizedEmail, code);
+    if (error) {
+      return { success: false, error: mapAuthError(error.message) };
+    }
 
-    return { success: true, devCode: code };
-  } catch (err: any) {
-    return {
-      success: false,
-      error: err.message || 'Failed to send verification code. Please check your network.',
-    };
+    return { success: true };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Failed to send verification code. Please check your network.';
+    return { success: false, error: message };
   }
 };
 
 /**
- * Verify a 6-digit OTP code entered by the user.
- * Allows maximum 5 wrong attempts before code is invalidated.
+ * Verify the Supabase email OTP. On success Supabase creates a real session
+ * (JWT + refresh token) which satisfies RLS for profile reads/writes.
  */
 export const verifyOtp = async (
   email: string,
@@ -163,160 +110,69 @@ export const verifyOtp = async (
   error?: string;
   isNewUser?: boolean;
   profile?: UserProfile;
-  sessionToken?: string;
 }> => {
   try {
-    const normalizedEmail = email.trim().toLowerCase();
-    const trimmedCode = code.trim();
-    const nowIso = new Date().toISOString();
-    const nowMs = Date.now();
+    requireSupabase();
+    const normalizedEmail = normalizeEmail(email);
+    const token = code.trim();
 
-    let matchedRecord: any = null;
-    let isFromSupabase = false;
-
-    // Check Supabase first
-    if (isSupabaseConfigured()) {
-      try {
-        const { data, error } = await supabase
-          .from('otp_codes')
-          .select('*')
-          .eq('email', normalizedEmail)
-          .eq('is_used', false)
-          .gt('expires_at', nowIso)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (!error && data) {
-          matchedRecord = data;
-          isFromSupabase = true;
-        }
-      } catch (err) {
-        console.warn('Supabase OTP fetch error, using local cache:', err);
-      }
+    if (!normalizedEmail || !token) {
+      return { success: false, error: 'Please enter all 6 digits of your verification code.' };
     }
 
-    // Fallback to local cache
-    if (!matchedRecord) {
-      matchedRecord = [...localOtpCache]
-        .reverse()
-        .find(
-          (entry) =>
-            entry.email === normalizedEmail && !entry.isUsed && entry.expiresAt > nowMs
-        );
+    const { data, error } = await supabase.auth.verifyOtp({
+      email: normalizedEmail,
+      token,
+      type: 'email',
+    });
+
+    if (error || !data.session || !data.user) {
+      return { success: false, error: mapAuthError(error?.message) };
     }
 
-    if (!matchedRecord) {
-      return {
-        success: false,
-        error: 'No active code found or code has expired. Please request a new code.',
-      };
-    }
+    const authUser = data.user;
+    const { data: existing } = await getProfile(authUser.id);
+    let profile = existing;
+    let isNewUser = false;
 
-    // Check attempt threshold (max 5)
-    if (matchedRecord.attempts >= 5) {
-      return {
-        success: false,
-        error: 'Maximum attempts exceeded (5/5). This code has been invalidated. Please request a new one.',
-      };
-    }
-
-    // Verify code equality
-    if (matchedRecord.code !== trimmedCode) {
-      const newAttempts = matchedRecord.attempts + 1;
-      const remainingAttempts = Math.max(0, 5 - newAttempts);
-
-      // Increment attempts in Supabase
-      if (isFromSupabase) {
-        await supabase
-          .from('otp_codes')
-          .update({ attempts: newAttempts })
-          .eq('id', matchedRecord.id);
-      }
-      matchedRecord.attempts = newAttempts;
-
-      if (remainingAttempts === 0) {
-        return {
-          success: false,
-          error: 'Maximum attempts exceeded (5/5). This code has been invalidated. Please request a new one.',
-        };
-      }
-
-      return {
-        success: false,
-        error: `Incorrect verification code. ${remainingAttempts} attempt(s) remaining.`,
-      };
-    }
-
-    // Mark OTP as used
-    if (isFromSupabase) {
-      await supabase.from('otp_codes').update({ is_used: true }).eq('id', matchedRecord.id);
-    }
-    matchedRecord.isUsed = true;
-
-    // Check if profile exists
-    const exists = await checkEmailExists(normalizedEmail);
-    const isNewUser = !exists;
-
-    // Generate or fetch user identifier
-    const userId = 'usr_' + btoa(normalizedEmail).replace(/[^a-zA-Z0-9]/g, '').slice(0, 16);
-
-    let userProfile: UserProfile;
-
-    if (isNewUser) {
-      // Create empty profile record as required by Part 3
-      userProfile = {
-        user_id: userId,
-        full_name: '',
-        email: normalizedEmail,
-        phone: '',
-        date_of_birth: '',
-        gender: '',
-        city: '',
-        bio: '',
-        avatar_url: '',
-        role: normalizedEmail === 'alihaidarrain98@gmail.com' ? 'admin' : 'user',
-      };
-
-      await createProfile(userId, userProfile);
+    if (!profile) {
+      isNewUser = true;
+      const fullName =
+        (authUser.user_metadata?.full_name as string | undefined) ||
+        (authUser.user_metadata?.name as string | undefined) ||
+        '';
+      await createProfile(authUser.id, {
+        full_name: fullName,
+        email: authUser.email || normalizedEmail,
+        role: 'user',
+      });
+      const refetched = await getProfile(authUser.id);
+      profile = refetched.data;
     } else {
-      const { data } = await getProfile(userId);
-      userProfile =
-        data ||
-        localProfileCache.get(userId) || {
-          user_id: userId,
-          full_name: '',
-          email: normalizedEmail,
-          role: 'user',
-        };
+      isNewUser = !profile.full_name && !profile.phone && !profile.city;
     }
 
-    // Set cookie session token
-    const token = `sess_${userId}_${Date.now()}`;
-    if (typeof document !== 'undefined') {
-      const isHttps = window.location.protocol === 'https:';
-      document.cookie = `sb_auth_token=${token}; path=/; max-age=604800; SameSite=Lax${isHttps ? '; Secure' : ''}`;
-      document.cookie = `sb_auth_user=${encodeURIComponent(JSON.stringify(userProfile))}; path=/; max-age=604800; SameSite=Lax${isHttps ? '; Secure' : ''}`;
+    if (!profile) {
+      profile = {
+        user_id: authUser.id,
+        full_name: '',
+        email: authUser.email || normalizedEmail,
+        role: 'user',
+      };
     }
 
-    return {
-      success: true,
-      isNewUser,
-      profile: userProfile,
-      sessionToken: token,
-    };
-  } catch (err: any) {
-    return {
-      success: false,
-      error: err.message || 'Verification failed. Please try again.',
-    };
+    return { success: true, isNewUser, profile };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Verification failed. Please try again.';
+    return { success: false, error: message };
   }
 };
 
 /**
- * Initiate Google OAuth sign-in flow.
+ * Initiate Google OAuth sign-in flow through Supabase Auth.
  */
 export const signInWithGoogle = async (): Promise<void> => {
+  requireSupabase();
   const redirectUri = `${window.location.origin}/auth/callback`;
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
@@ -335,23 +191,18 @@ export const signInWithGoogle = async (): Promise<void> => {
 };
 
 /**
- * Sign out user and remove all session cookies.
+ * Sign out the current Supabase session. No custom auth cookies are used.
  */
 export const signOut = async (): Promise<void> => {
   try {
     await supabase.auth.signOut();
   } catch {
-    // Ignore signout error if offline
-  }
-
-  if (typeof document !== 'undefined') {
-    document.cookie = 'sb_auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax;';
-    document.cookie = 'sb_auth_user=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax;';
+    // Ignore sign-out network errors; AuthContext clears local UI state.
   }
 };
 
 /**
- * Server/service-side validation helper for profile fields.
+ * Client-side profile field validation.
  */
 export const validateProfileData = (
   data: Partial<UserProfile>
@@ -394,138 +245,164 @@ export const validateProfileData = (
   };
 };
 
+const getCurrentUser = async () => {
+  requireSupabase();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) {
+    throw new Error('You must be signed in to manage your profile.');
+  }
+  return data.user;
+};
+
+const buildSafeProfileFields = (data: Partial<UserProfile>) => {
+  const fields: Record<string, string | null> = {};
+  const textFields = ['full_name', 'phone', 'gender', 'city', 'bio', 'avatar_url', 'date_of_birth'] as const;
+
+  for (const key of textFields) {
+    if (data[key] === undefined) continue;
+    const raw = data[key];
+    if (raw === null) {
+      fields[key] = null;
+      continue;
+    }
+    const trimmed = typeof raw === 'string' ? raw.trim() : String(raw);
+    fields[key] = trimmed === '' ? (key === 'full_name' ? '' : null) : trimmed;
+  }
+  return fields;
+};
+
 /**
- * Create a new user profile record.
+ * Create (or fill in) the signed-in user's own profile.
+ * The payload is explicitly whitelisted: role, user_id, and email are never
+ * accepted from caller data. handle_new_user normally creates the row first.
  */
 export const createProfile = async (
   userId: string,
   data: Partial<UserProfile>
 ): Promise<{ success: boolean; error?: string; errors?: Record<string, string> }> => {
   try {
+    const authUser = await getCurrentUser();
+    if (authUser.id !== userId) {
+      return { success: false, error: 'You can only create your own profile.' };
+    }
+
     const validation = validateProfileData(data);
     if (!validation.valid) {
       return { success: false, errors: validation.errors };
     }
 
-    const payload: UserProfile = {
-      user_id: userId,
-      full_name: data.full_name || '',
-      email: data.email || '',
-      phone: data.phone || null,
-      date_of_birth: data.date_of_birth || null,
-      gender: data.gender || null,
-      city: data.city || null,
-      bio: data.bio || null,
-      avatar_url: data.avatar_url || null,
-      role: data.role || 'user',
+    const safeFields = buildSafeProfileFields(data);
+    const payload: Record<string, string | null> = {
+      user_id: authUser.id,
+      email: (authUser.email || data.email || '').trim().toLowerCase(),
+      full_name: (safeFields.full_name as string) ?? '',
+      phone: (safeFields.phone as string | null) ?? null,
+      date_of_birth: (safeFields.date_of_birth as string | null) ?? null,
+      gender: (safeFields.gender as string | null) ?? null,
+      city: (safeFields.city as string | null) ?? null,
+      bio: (safeFields.bio as string | null) ?? null,
+      avatar_url: (safeFields.avatar_url as string | null) ?? null,
     };
 
-    if (isSupabaseConfigured()) {
-      const { error } = await supabase.from('profiles').upsert([payload], {
-        onConflict: 'user_id',
-      });
+    const { error } = await supabase.from('profiles').upsert([payload], {
+      onConflict: 'user_id',
+      ignoreDuplicates: true,
+    });
 
-      if (error) {
-        console.warn('Supabase profile creation error:', error);
-      }
+    if (error) {
+      console.error('Supabase profile creation error:', error);
+      return { success: false, error: error.message || 'Failed to create profile.' };
     }
 
-    localProfileCache.set(userId, payload);
     return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err.message || 'Failed to create profile.' };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Failed to create profile.';
+    return { success: false, error: message };
   }
 };
 
 /**
- * Get profile for a user ID.
+ * Get the current user's profile. RLS limits this to the user's own row and
+ * administrators.
  */
 export const getProfile = async (
   userId: string
 ): Promise<{ data?: UserProfile; error?: string }> => {
   try {
-    if (isSupabaseConfigured()) {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', userId)
-        .maybeSingle();
-
-      if (!error && data) {
-        localProfileCache.set(userId, data);
-        return { data };
-      }
+    if (!isSupabaseConfigured()) {
+      return { error: AUTH_NOT_CONFIGURED };
     }
 
-    const cached = localProfileCache.get(userId);
-    if (cached) return { data: cached };
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
 
-    return { error: 'Profile not found' };
-  } catch (err: any) {
-    return { error: err.message || 'Failed to fetch profile' };
+    if (error) {
+      return { error: error.message };
+    }
+    if (!data) {
+      return { error: 'Profile not found' };
+    }
+    return { data: data as UserProfile };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Failed to fetch profile';
+    return { error: message };
   }
 };
 
 /**
- * Update user profile with client and server validation.
+ * Update the signed-in user's profile. Only whitelisted profile fields are sent
+ * to Postgres; role/email/user_id/timestamps can never be changed through this
+ * function. The database trigger additionally blocks role changes.
  */
 export const updateProfile = async (
   userId: string,
   data: Partial<UserProfile>
 ): Promise<{ success: boolean; error?: string; errors?: Record<string, string> }> => {
   try {
+    const authUser = await getCurrentUser();
+    if (authUser.id !== userId) {
+      return { success: false, error: 'You can only update your own profile.' };
+    }
+
     const validation = validateProfileData(data);
     if (!validation.valid) {
       return { success: false, errors: validation.errors };
     }
 
-    const updatePayload = {
-      ...data,
-      updated_at: new Date().toISOString(),
-    };
-
-    if (isSupabaseConfigured()) {
-      const { error } = await supabase
-        .from('profiles')
-        .update(updatePayload)
-        .eq('user_id', userId);
-
-      if (error) {
-        console.warn('Supabase updateProfile error:', error);
-      }
+    const updatePayload = buildSafeProfileFields(data);
+    if (Object.keys(updatePayload).length === 0) {
+      return { success: true };
     }
 
-    const existing = localProfileCache.get(userId) || {
-      user_id: userId,
-      email: data.email || '',
-      full_name: '',
-      role: 'user',
-    };
+    const { error } = await supabase
+      .from('profiles')
+      .update(updatePayload)
+      .eq('user_id', authUser.id);
 
-    const merged = { ...existing, ...updatePayload };
-    localProfileCache.set(userId, merged);
-
-    // Update session user cookie if present
-    if (typeof document !== 'undefined') {
-      const isHttps = window.location.protocol === 'https:';
-      document.cookie = `sb_auth_user=${encodeURIComponent(JSON.stringify(merged))}; path=/; max-age=604800; SameSite=Lax${isHttps ? '; Secure' : ''}`;
+    if (error) {
+      console.error('Supabase updateProfile error:', error);
+      return { success: false, error: error.message || 'Failed to update profile.' };
     }
 
     return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err.message || 'Failed to update profile.' };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Failed to update profile.';
+    return { success: false, error: message };
   }
 };
 
 /**
- * Upload profile photo to Supabase storage bucket 'avatars' with fallback.
+ * Upload a profile photo to the Supabase storage bucket 'avatars'.
+ * Falls back to an inline data URL only if storage is unavailable.
  */
 export const uploadAvatar = async (
   userId: string,
   file: File
 ): Promise<{ success: boolean; url?: string; error?: string }> => {
   try {
-    // Validate file type and size (max 4MB)
     if (!file.type.startsWith('image/')) {
       return { success: false, error: 'Please upload an image file (PNG, JPG, WebP).' };
     }
@@ -533,11 +410,16 @@ export const uploadAvatar = async (
       return { success: false, error: 'Image size must be less than 4MB.' };
     }
 
-    const fileExt = file.name.split('.').pop();
-    const filePath = `${userId}/avatar-${Date.now()}.${fileExt}`;
-
     if (isSupabaseConfigured()) {
       try {
+        const { data: authData } = await supabase.auth.getUser();
+        if (!authData.user || authData.user.id !== userId) {
+          return { success: false, error: 'You can only upload an avatar for your own account.' };
+        }
+
+        const fileExt = file.name.split('.').pop();
+        const filePath = `${userId}/avatar-${Date.now()}.${fileExt}`;
+
         const { error: uploadError } = await supabase.storage
           .from('avatars')
           .upload(filePath, file, { upsert: true });
@@ -564,7 +446,8 @@ export const uploadAvatar = async (
       };
       reader.readAsDataURL(file);
     });
-  } catch (err: any) {
-    return { success: false, error: err.message || 'Failed to upload image.' };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Failed to upload image.';
+    return { success: false, error: message };
   }
 };

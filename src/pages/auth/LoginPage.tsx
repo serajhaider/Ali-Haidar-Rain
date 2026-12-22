@@ -45,7 +45,12 @@ export const LoginPage: React.FC = () => {
     document.title = 'Sign In | Dr. Ali Haidar Rain Portal';
 
     const reason = searchParams.get('reason');
-    if (reason === 'admin_required') {
+    const oauthError = searchParams.get('error');
+    if (oauthError === 'oauth_failed') {
+      setError('Google sign-in could not be completed. Please try again.');
+    } else if (oauthError === 'oauth_error') {
+      setError('An unexpected error occurred during Google sign-in. Please try again.');
+    } else if (reason === 'admin_required') {
       setError('You must sign in with an administrator account to access the admin portal.');
     } else if (reason === 'auth_required') {
       setError('Please sign in to access your profile and member features.');
@@ -90,16 +95,10 @@ export const LoginPage: React.FC = () => {
 
     setLoadingEmail(true);
     try {
+      // The server-side check only tailors the next screen; login itself is
+      // handled by Supabase Auth OTP and works whether or not this check succeeds.
       const exists = await checkEmailExists(cleanEmail);
-
-      if (exists) {
-        setInfoMessage('An account with this email already exists. Sending code to sign in...');
-        setTimeout(() => {
-          navigate(`/auth/otp?email=${encodeURIComponent(cleanEmail)}&isNew=false`);
-        }, 1200);
-      } else {
-        navigate(`/auth/otp?email=${encodeURIComponent(cleanEmail)}&isNew=true`);
-      }
+      navigate(`/auth/otp?email=${encodeURIComponent(cleanEmail)}&isNew=${exists ? 'false' : 'true'}`);
     } catch (err: any) {
       setError(err.message || 'Verification error. Please try again.');
     } finally {

@@ -12,6 +12,7 @@ import { ArticlesPage } from './pages/ArticlesPage';
 import { ArticleDetailPage } from './pages/ArticleDetailPage';
 import { AppointmentPage } from './pages/AppointmentPage';
 import { ContactPage } from './pages/ContactPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 // Auth Pages
@@ -86,6 +87,7 @@ export const App: React.FC = () => {
             <Route path="articles/:slug" element={<ArticleDetailPage />} />
             <Route path="appointment" element={<AppointmentPage />} />
             <Route path="contact" element={<ContactPage />} />
+            <Route path="privacy" element={<PrivacyPage />} />
 
             {/* Member Profile Routes */}
             <Route

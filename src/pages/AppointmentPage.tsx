@@ -9,6 +9,7 @@ import {
   Send,
 } from 'lucide-react';
 import { DOCTOR_INFO, TIME_SLOTS } from '../lib/constants';
+import { Link } from 'react-router-dom';
 import { AppointmentInput } from '../types';
 import { createAppointment } from '../services/appointmentService';
 import { sendAppointmentEmailNotification } from '../services/emailService';
@@ -31,6 +32,7 @@ export const AppointmentPage: React.FC = () => {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -71,6 +73,10 @@ export const AppointmentPage: React.FC = () => {
       newErrors.preferred_time = 'Preferred time slot is required';
     }
 
+    if (!consent) {
+      newErrors.consent = 'Please read the Privacy Notice and provide consent to continue';
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -93,10 +99,11 @@ export const AppointmentPage: React.FC = () => {
         return;
       }
 
-      // 2. Dispatch EmailJS notification if configured
+      // 2. Dispatch server-side email notification via Supabase Edge Function
       await sendAppointmentEmailNotification(formData);
 
       setSubmitted(true);
+      setConsent(false);
       setFormData({
         patient_name: '',
         email: '',
@@ -312,6 +319,41 @@ export const AppointmentPage: React.FC = () => {
                     <span>
                       <strong>Health Privacy Notice:</strong> For patient safety and privacy, please do not attach or submit sensitive laboratory investigations, confidential scans, or personal health records in this web enquiry form.
                     </span>
+                  </div>
+
+                  {/* Consent Checkbox */}
+                  <div className="consent-field">
+                    <label htmlFor="consent" className="consent-control">
+                      <input
+                        id="consent"
+                        type="checkbox"
+                        className={`consent-checkbox${errors.consent ? ' error' : ''}`}
+                        checked={consent}
+                        onChange={(e) => {
+                          setConsent(e.target.checked);
+                          if (errors.consent) {
+                            setErrors((prev) => {
+                              const next = { ...prev };
+                              delete next.consent;
+                              return next;
+                            });
+                          }
+                        }}
+                        disabled={submitting}
+                        aria-describedby="consent-privacy-link"
+                        aria-invalid={Boolean(errors.consent)}
+                        required
+                      />
+                      <span>
+                        I consent to the storage and processing of the information submitted in this form so the clinic desk can review and respond to my appointment enquiry. <span className="required">*</span>
+                      </span>
+                    </label>
+                    <p id="consent-privacy-link" className="consent-privacy-link">
+                      Read the <Link to="/privacy" className="inline-link" target="_blank" rel="noopener noreferrer">Privacy Notice</Link> for details on how your data is handled.
+                    </p>
+                    {errors.consent && (
+                      <span className="form-error" role="alert">{errors.consent}</span>
+                    )}
                   </div>
 
                   {/* Submit Button */}

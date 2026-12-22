@@ -8,6 +8,8 @@ import {
   PlusCircle,
   CalendarX,
   Inbox,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import { Appointment, ContactMessage, Article } from '../../types';
 import { fetchAppointments, updateAppointmentStatus } from '../../services/appointmentService';
@@ -20,6 +22,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = 'Admin Overview | Dr. Ali Haidar Rain';
@@ -28,6 +31,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   const loadData = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const [appRes, msgRes, artRes] = await Promise.all([
         fetchAppointments(),
@@ -38,10 +42,20 @@ export const AdminDashboardPage: React.FC = () => {
       setAppointments(appRes.success && appRes.data ? appRes.data : []);
       setMessages(msgRes.success && msgRes.data ? msgRes.data : []);
       setArticles(artRes.success && artRes.data ? artRes.data : []);
-    } catch {
+
+      const failures = [appRes, msgRes, artRes]
+        .filter((res) => !res.success)
+        .map((res) => res.error)
+        .filter((msg): msg is string => Boolean(msg));
+
+      if (failures.length > 0) {
+        setLoadError(failures[0]);
+      }
+    } catch (err) {
       setAppointments([]);
       setMessages([]);
       setArticles([]);
+      setLoadError(err instanceof Error ? err.message : 'Could not load dashboard data.');
     } finally {
       setLoading(false);
     }
@@ -84,6 +98,18 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </div>
 
+      {loadError ? (
+        <div className="card admin-empty-card admin-error-card" role="alert">
+          <AlertCircle size={48} />
+          <h3>Unable to load dashboard data</h3>
+          <p>{loadError}</p>
+          <button type="button" onClick={loadData} className="btn btn-secondary btn-sm">
+            <RefreshCw size={15} />
+            <span>Try Again</span>
+          </button>
+        </div>
+      ) : (
+        <>
       {/* Metric Cards Grid - Real database queries */}
       <div className="admin-stat-grid">
         {/* Total Appointments */}
@@ -280,6 +306,8 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

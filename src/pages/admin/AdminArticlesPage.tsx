@@ -6,6 +6,7 @@ import {
   Trash2,
   X,
   AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import { Article, ArticleInput } from '../../types';
 import {
@@ -20,6 +21,7 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 export const AdminArticlesPage: React.FC = () => {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingArticleId, setEditingArticleId] = useState<string | null>(null);
 
@@ -46,9 +48,21 @@ export const AdminArticlesPage: React.FC = () => {
 
   const loadArticles = async () => {
     setLoading(true);
-    const res = await fetchAllArticles();
-    setArticles(res.data);
-    setLoading(false);
+    setLoadError(null);
+    try {
+      const res = await fetchAllArticles();
+      if (!res.success) {
+        setArticles([]);
+        setLoadError(res.error || 'Could not load articles from the database.');
+      } else {
+        setArticles(res.data);
+      }
+    } catch (err) {
+      setArticles([]);
+      setLoadError(err instanceof Error ? err.message : 'Could not load articles.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const openCreateModal = () => {
@@ -154,6 +168,16 @@ export const AdminArticlesPage: React.FC = () => {
       {/* Article List Table */}
       {loading ? (
         <LoadingSpinner message="Loading articles..." />
+      ) : loadError ? (
+        <div className="card admin-empty-card admin-error-card" role="alert">
+          <AlertCircle size={48} />
+          <h3>Unable to load articles</h3>
+          <p>{loadError}</p>
+          <button type="button" onClick={loadArticles} className="btn btn-secondary btn-sm">
+            <RefreshCw size={15} />
+            <span>Try Again</span>
+          </button>
+        </div>
       ) : articles.length === 0 ? (
         <div className="card admin-empty-card">
           <BookOpen size={48} />

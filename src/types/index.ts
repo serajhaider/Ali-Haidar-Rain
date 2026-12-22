@@ -120,13 +120,3 @@ export interface UserProfile {
   created_at: string;
   updated_at?: string;
 }
-
-export interface OtpCode {
-  id: string;
-  email: string;
-  code: string;
-  expires_at: string;
-  is_used: boolean;
-  attempts: number;
-  created_at: string;
-}

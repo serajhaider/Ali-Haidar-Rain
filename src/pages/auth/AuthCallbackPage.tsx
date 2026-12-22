@@ -37,51 +37,50 @@ export const AuthCallbackPage: React.FC = () => {
 
         setStatusMessage('Syncing user profile...');
 
-        // Check if profile exists
         const { data: existingProfile } = await getProfile(user.id);
 
         let finalProfile: UserProfile;
 
         if (!existingProfile) {
-          // New Google user: auto-create profile pre-filled from Google
-          finalProfile = {
-            user_id: user.id,
+          // New Google user: create profile with metadata defaults.
+          // Role is never set from the client; DB defaults to 'user'.
+          const created = await createProfile(user.id, {
             full_name: googleName || '',
             email,
             avatar_url: googleAvatar,
-            phone: '',
-            date_of_birth: '',
-            gender: '',
-            city: '',
-            bio: '',
-            role: email === 'alihaidarrain98@gmail.com' ? 'admin' : 'user',
-          };
+            role: 'user',
+          });
 
-          await createProfile(user.id, finalProfile);
+          if (created.success) {
+            const { data: refreshed } = await getProfile(user.id);
+            finalProfile = refreshed || {
+              user_id: user.id,
+              full_name: googleName || '',
+              email,
+              avatar_url: googleAvatar,
+              role: 'user',
+            };
+          } else {
+            finalProfile = {
+              user_id: user.id,
+              full_name: googleName || '',
+              email,
+              avatar_url: googleAvatar,
+              role: 'user',
+            };
+          }
         } else {
-          // Returning user: pre-fill avatar or name if missing
-          finalProfile = {
-            ...existingProfile,
-            avatar_url: existingProfile.avatar_url || googleAvatar,
-            full_name: existingProfile.full_name || googleName || '',
-          };
+          finalProfile = existingProfile;
         }
 
-        // Set session profile
+        if (!isMounted) return;
+
+        // Supabase Auth already holds the real session. Update UI state only.
         setSessionProfile(finalProfile);
 
-        // Store cookie tokens
-        if (typeof document !== 'undefined') {
-          const isHttps = window.location.protocol === 'https:';
-          document.cookie = `sb_auth_token=${session.access_token}; path=/; max-age=604800; SameSite=Lax${isHttps ? '; Secure' : ''}`;
-          document.cookie = `sb_auth_user=${encodeURIComponent(JSON.stringify(finalProfile))}; path=/; max-age=604800; SameSite=Lax${isHttps ? '; Secure' : ''}`;
-        }
-
-        // Redirect based on role or profile completeness
-        if (finalProfile.role === 'admin' || email === 'alihaidarrain98@gmail.com') {
+        if (finalProfile.role === 'admin') {
           navigate('/admin');
         } else if (!finalProfile.phone || !finalProfile.city) {
-          // Profile incomplete -> profile editing
           navigate('/profile?new=true');
         } else {
           navigate('/profile');
@@ -109,4 +108,3 @@ export const AuthCallbackPage: React.FC = () => {
 };
 
 export default AuthCallbackPage;
-

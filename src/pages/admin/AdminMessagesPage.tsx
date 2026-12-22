@@ -6,6 +6,8 @@ import {
   Trash2,
   Eye,
   X,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import { ContactMessage } from '../../types';
 import {
@@ -18,6 +20,7 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 export const AdminMessagesPage: React.FC = () => {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMessage, setSelectedMessage] = useState<ContactMessage | null>(null);
 
@@ -28,9 +31,21 @@ export const AdminMessagesPage: React.FC = () => {
 
   const loadMessages = async () => {
     setLoading(true);
-    const res = await fetchMessages();
-    setMessages(res.data);
-    setLoading(false);
+    setLoadError(null);
+    try {
+      const res = await fetchMessages();
+      if (!res.success) {
+        setMessages([]);
+        setLoadError(res.error || 'Could not load contact messages from the database.');
+      } else {
+        setMessages(res.data);
+      }
+    } catch (err) {
+      setMessages([]);
+      setLoadError(err instanceof Error ? err.message : 'Could not load contact messages.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleToggleRead = async (msg: ContactMessage) => {
@@ -98,6 +113,16 @@ export const AdminMessagesPage: React.FC = () => {
       {/* Messages Table */}
       {loading ? (
         <LoadingSpinner message="Loading inbox..." />
+      ) : loadError ? (
+        <div className="card admin-empty-card admin-error-card" role="alert">
+          <AlertCircle size={48} />
+          <h3>Unable to load contact messages</h3>
+          <p>{loadError}</p>
+          <button type="button" onClick={loadMessages} className="btn btn-secondary btn-sm">
+            <RefreshCw size={15} />
+            <span>Try Again</span>
+          </button>
+        </div>
       ) : filteredMessages.length === 0 ? (
         <div className="card admin-empty-card">
           <MessageSquare size={48} />

@@ -62,6 +62,11 @@ export const Footer: React.FC = () => {
                   Contact Information
                 </Link>
               </li>
+              <li>
+                <Link to="/privacy" className="footer-link">
+                  Privacy Notice
+                </Link>
+              </li>
             </ul>
           </div>
 

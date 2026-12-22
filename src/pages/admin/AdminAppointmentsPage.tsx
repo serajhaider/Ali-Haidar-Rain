@@ -11,6 +11,8 @@ import {
   Mail,
   X,
   Check,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import { Appointment, AppointmentStatus } from '../../types';
 import {
@@ -23,6 +25,7 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 export const AdminAppointmentsPage: React.FC = () => {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<'all' | AppointmentStatus>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
@@ -36,9 +39,21 @@ export const AdminAppointmentsPage: React.FC = () => {
 
   const loadAppointments = async () => {
     setLoading(true);
-    const res = await fetchAppointments();
-    setAppointments(res.data);
-    setLoading(false);
+    setLoadError(null);
+    try {
+      const res = await fetchAppointments();
+      if (!res.success) {
+        setAppointments([]);
+        setLoadError(res.error || 'Could not load appointment enquiries from the database.');
+      } else {
+        setAppointments(res.data);
+      }
+    } catch (err) {
+      setAppointments([]);
+      setLoadError(err instanceof Error ? err.message : 'Could not load appointment enquiries.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const filteredAppointments = useMemo(() => {
@@ -141,6 +156,16 @@ export const AdminAppointmentsPage: React.FC = () => {
       {/* Appointments List / Table */}
       {loading ? (
         <LoadingSpinner message="Loading appointment requests..." />
+      ) : loadError ? (
+        <div className="card admin-empty-card admin-error-card" role="alert">
+          <AlertCircle size={48} />
+          <h3>Unable to load appointment enquiries</h3>
+          <p>{loadError}</p>
+          <button type="button" onClick={loadAppointments} className="btn btn-secondary btn-sm">
+            <RefreshCw size={15} />
+            <span>Try Again</span>
+          </button>
+        </div>
       ) : filteredAppointments.length === 0 ? (
         <div className="card admin-empty-card">
           <Calendar size={48} />

@@ -30,7 +30,8 @@ A production-ready, full-stack medical portfolio and appointment enquiry website
 - **Icons:** Lucide React
 - **Backend & Database:** Supabase (PostgreSQL with Row Level Security)
 - **Authentication:** Supabase Auth (Email & Password, public registration disabled)
-- **Email Notifications:** EmailJS Browser SDK (Optional, with graceful fallback)
+- **Email Notifications:** Server-side Supabase Edge Function (`send-notification`) with Resend (Optional, with graceful fallback)
+- **Authentication:** Supabase Auth native email OTP + Google OAuth, with RLS enforced by `public.is_admin()`
 - **Hosting:** GitHub Pages (Automated via GitHub Actions CI/CD)
 - **Domain:** Custom Nepali Domain (`.com.np`)
 
@@ -93,7 +94,7 @@ dr-ali-haidar-portfolio/
 │   ├── services/
 │   │   ├── appointmentService.ts         # Appointment API (Supabase + local demo mode)
 │   │   ├── articleService.ts             # Articles API & seed data
-│   │   ├── emailService.ts               # EmailJS notification integration
+│   │   ├── emailService.ts               # Invokes server-side notification Edge Function
 │   │   └── messageService.ts             # Contact messages API
 │   ├── styles/
 │   │   ├── index.css                     # Global styles, layout, reset & typography
@@ -135,12 +136,10 @@ Fill in the parameters (or leave blank to automatically run in **Local Demo Mode
 ```env
 VITE_SUPABASE_URL=https://your-project-id.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-public-key-here
-VITE_EMAILJS_SERVICE_ID=your_emailjs_service_id
-VITE_EMAILJS_TEMPLATE_ID=your_emailjs_template_id
-VITE_EMAILJS_PUBLIC_KEY=your_emailjs_public_key
-VITE_DOCTOR_EMAIL=contact@alihaidarrain.com.np
-VITE_SITE_URL=https://alihaidarrain.com.np
 ```
+Only these two variables belong in the frontend `.env`. Email provider keys, Google
+OAuth secrets, and the Supabase service role key are configured as server-side
+Supabase Edge Function secrets (see Section 7).
 
 ### Step 3: Start the Development Server
 ```bash
@@ -184,12 +183,16 @@ npm run preview
    - `update_updated_at_column` auto-updating triggers
    - **Row Level Security (RLS)** policies granting public users insert/read access and restricting management to authenticated administrators.
 
-### Step 3: Create the Doctor Admin Account
-1. In the Supabase Dashboard, navigate to **Authentication** -> **Users**.
-2. Click **Add User** -> **Create User**.
-3. Enter the doctor's administrative email (e.g., `admin@alihaidarrain.com.np`) and a strong password.
-4. Toggle **Auto Confirm User?** to `ON` so no email confirmation is required.
-5. In **Authentication** -> **Providers** -> **Email**, ensure that **"Allow new users to sign up"** is **DISABLED** to prevent unauthorized registration.
+### Step 3: Configure Native Supabase Auth (Email OTP + Google)
+1. In **Authentication -> Providers -> Email**, enable Email. Under **Authentication -> Emails -> Templates**, make sure the Magic Link / OTP template includes `{{ .Token }}` so users receive the 6-digit code.
+2. In **Authentication -> Providers -> Google**, enable Google and paste the Google Cloud OAuth **Client ID** and **Client Secret** there. Add `https://<your-project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI in Google Cloud Console.
+3. In **Authentication -> URL Configuration**, set the Site URL and add `<your-site-origin>/auth/callback` to Redirect URLs.
+4. Sign in once with the doctor's email (or Google) so the profile row is created.
+5. Promote that profile to administrator from the SQL Editor (never from the browser):
+   ```sql
+   UPDATE public.profiles SET role = 'admin' WHERE email = 'doctor@example.com';
+   ```
+   Administrator access is then enforced by `public.is_admin()` in RLS policies. The frontend never hardcodes an admin email address.
 
 ### Step 4: Retrieve API Keys
 1. Navigate to **Project Settings** -> **API**.
@@ -199,23 +202,31 @@ npm run preview
 
 ---
 
-## 7. EmailJS Configuration (Optional)
+## 7. Supabase Edge Functions & Server Secrets
 
-EmailJS delivers instant email notifications to the doctor whenever an appointment enquiry or contact form is submitted.
+Sensitive operations run in Supabase Edge Functions under `supabase/functions/`:
 
-1. Sign up for a free account at [EmailJS](https://www.emailjs.com/).
-2. In **Email Services**, connect your personal or clinic email provider (e.g. Gmail). Copy the **Service ID**.
-3. In **Email Templates**, create a new template with variables:
-   - `{{patient_name}}`, `{{patient_email}}`, `{{patient_phone}}`, `{{preferred_date}}`, `{{preferred_time}}`, `{{reason}}`, `{{patient_message}}`, `{{submission_time}}`.
-4. Copy the **Template ID**.
-5. Go to **Account** -> **API Keys** and copy your **Public Key**.
-6. Add these to your `.env` or GitHub Secrets:
-   ```env
-   VITE_EMAILJS_SERVICE_ID=service_xxxxxxx
-   VITE_EMAILJS_TEMPLATE_ID=template_xxxxxxx
-   VITE_EMAILJS_PUBLIC_KEY=xxxxxxxxxxxxxxx
+| Function | Purpose | Required secrets |
+| --- | --- | --- |
+| `check-email` | Returns only `{ exists: boolean }` for login screen routing | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (auto-injected by Supabase) |
+| `send-notification` | Sends appointment/contact notification emails via Resend | `RESEND_API_KEY`, `NOTIFICATION_FROM_EMAIL`, `DOCTOR_EMAIL` (plus auto-injected `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) |
+
+1. Deploy the functions from the project root (Supabase CLI):
+   ```bash
+   supabase functions deploy check-email
+   supabase functions deploy send-notification
    ```
-> If EmailJS is not configured, the website gracefully continues to function, persisting submissions safely to Supabase without errors.
+2. Set secrets server-side only:
+   ```bash
+   supabase secrets set RESEND_API_KEY=re_xxxxxxxxxxxx \
+     NOTIFICATION_FROM_EMAIL="Dr. Ali Haidar Portal <notifications@yourdomain>" \
+     DOCTOR_EMAIL=doctor@example.com
+   ```
+   `NOTIFICATION_FROM_EMAIL` must be an address on a domain verified in Resend.
+3. `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` belong in **Supabase Dashboard -> Authentication -> Providers -> Google**, not in any `.env` or `VITE_` variable.
+4. Never put the service role key, Resend key, Google client secret, or any LLM key in frontend environment variables. Edge Function secrets are never bundled into the browser.
+
+> If `send-notification` is not configured, form submissions are still saved to Supabase; the email notification simply fails gracefully on the server.
 
 ---
 
@@ -247,8 +258,6 @@ Deploying via **Cloudflare Pages** provides fast edge delivery and seamless SPA 
 Add the following environment variables in Cloudflare Pages settings:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
-- `VITE_DOCTOR_EMAIL` (`contact@alihaidarrain.com.np`)
-- `VITE_SITE_URL` (`https://alihaidarrain.com.np`)
 
 ### Step 3: Add Custom Domain (`alihaidarrain.com.np`)
 1. In your Cloudflare Pages project, navigate to **Custom domains** -> **Set up a custom domain**.

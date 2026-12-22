@@ -31,6 +31,7 @@ export const ContactPage: React.FC = () => {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -49,6 +50,10 @@ export const ContactPage: React.FC = () => {
       errs.message = 'Message content is required';
     } else if (formData.message.trim().length < 10) {
       errs.message = 'Please provide a descriptive message (at least 10 characters)';
+    }
+
+    if (!consent) {
+      errs.consent = 'Please read the Privacy Notice and provide consent to continue';
     }
 
     setErrors(errs);
@@ -73,6 +78,7 @@ export const ContactPage: React.FC = () => {
       await sendContactEmailNotification(formData);
 
       setSubmitted(true);
+      setConsent(false);
       setFormData({
         name: '',
         email: '',
@@ -231,6 +237,41 @@ export const ContactPage: React.FC = () => {
                       required
                     />
                     {errors.message && <span className="form-error">{errors.message}</span>}
+                  </div>
+
+                  {/* Consent Checkbox */}
+                  <div className="consent-field">
+                    <label htmlFor="contact_consent" className="consent-control">
+                      <input
+                        id="contact_consent"
+                        type="checkbox"
+                        className={`consent-checkbox${errors.consent ? ' error' : ''}`}
+                        checked={consent}
+                        onChange={(e) => {
+                          setConsent(e.target.checked);
+                          if (errors.consent) {
+                            setErrors((prev) => {
+                              const next = { ...prev };
+                              delete next.consent;
+                              return next;
+                            });
+                          }
+                        }}
+                        disabled={submitting}
+                        aria-describedby="contact-consent-privacy-link"
+                        aria-invalid={Boolean(errors.consent)}
+                        required
+                      />
+                      <span>
+                        I consent to the storage and processing of the information submitted in this form so Dr. Ali Haidar's desk can respond to my message. <span className="required">*</span>
+                      </span>
+                    </label>
+                    <p id="contact-consent-privacy-link" className="consent-privacy-link">
+                      Read the <Link to="/privacy" className="inline-link" target="_blank" rel="noopener noreferrer">Privacy Notice</Link> for details on how your data is handled.
+                    </p>
+                    {errors.consent && (
+                      <span className="form-error" role="alert">{errors.consent}</span>
+                    )}
                   </div>
 
                   <button
