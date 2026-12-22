@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "documentId": "mohp-stpp-2078",
+  "notes": "Human-authored review decisions applied on top of automated per-page inspection. Update only after visually checking the rendered page. Any page listed as non_content is excluded from the public corpus; partially_indexed pages retain reviewed native text while diagram/table/OCR portions are quarantined from public answers. publicEducationPassages is a conservative allowlist: only statements of law/policy, service levels, lists of emergency-condition categories and non-instructional definitions can be exposed to public answers. Dosing, drug names, procedures, investigations, clinical management steps, unreviewed diagrams/tables and clinical examination details are never public.",
+  "publicEducationPassages": [
+    "mohp-stpp-2078-p019-c01",
+    "mohp-stpp-2078-p019-c03",
+    "mohp-stpp-2078-p020-c01",
+    "mohp-stpp-2078-p020-c02",
+    "mohp-stpp-2078-p021-c03",
+    "mohp-stpp-2078-p022-c03",
+    "mohp-stpp-2078-p023-c01",
+    "mohp-stpp-2078-p023-c02",
+    "mohp-stpp-2078-p113-c01",
+    "mohp-stpp-2078-p203-c01"
+  ],
+  "pages": {
+    "1": {
+      "status": "non_content",
+      "reason": "Cover page only: document title, year 2078 and ministry name; no protocol body text.",
+      "quarantine": true
+    },
+    "2": {
+      "status": "non_content",
+      "reason": "Blank pink page with a stray hidden text layer from an unrelated document (National HIV Testing and Treatment Guidelines 2020); OCR found no visible text.",
+      "quarantine": true
+    },
+    "3": {
+      "status": "non_content",
+      "reason": "Duplicate monochrome cover image only; no unique protocol content.",
+      "quarantine": true
+    },
+    "4": {
+      "status": "non_content",
+      "reason": "Photograph credit line only (Dr. Ashis Shrestha, Dr. Olita Shilpakar).",
+      "quarantine": true
+    },
+    "6": {
+      "status": "non_content",
+      "reason": "Front-matter blank page containing only running header and page numeral iv.",
+      "quarantine": true
+    },
+    "53": {
+      "status": "non_content",
+      "reason": "Section divider heading only ('LIST OF EMERGENCY CONDITIONS'); no protocol text.",
+      "quarantine": true
+    },
+    "54": {
+      "status": "non_content",
+      "reason": "Blank page containing only running header and printed page number 36.",
+      "quarantine": true
+    },
+    "271": {
+      "status": "non_content",
+      "reason": "Section divider heading only ('ANNEXES'); no protocol text.",
+      "quarantine": true
+    },
+    "297": {
+      "status": "non_content",
+      "reason": "Blank page containing only running header and printed page number 279.",
+      "quarantine": true
+    },
+    "298": {
+      "status": "non_content",
+      "reason": "Back cover containing only the government emblem/ministry name and printed page number 280.",
+      "quarantine": true
+    }
+  }
+}

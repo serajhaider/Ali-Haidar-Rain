@@ -1,0 +1,12 @@
+{
+  "name": "dr-ali-haidar-chat-indexer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Isolated offline PDF extraction/OCR dependencies for the chatbot corpus. Not used by the browser app or deployed Edge Function.",
+  "type": "module",
+  "dependencies": {
+    "pdf-to-img": "7.0.2",
+    "pdfjs-dist": "6.5.438",
+    "tesseract.js": "7.0.0"
+  }
+}
