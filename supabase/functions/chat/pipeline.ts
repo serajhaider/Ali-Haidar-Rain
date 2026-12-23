@@ -79,10 +79,14 @@ export interface ValidatedRequest {
   language: 'auto' | ChatLanguage;
 }
 
+export type LlmProvider = 'openai' | 'gemini';
+
 export interface LlmEnv {
   llmApiKey?: string;
   llmApiUrl?: string;
   llmModel?: string;
+  provider?: LlmProvider;
+  geminiEnabled?: boolean;
 }
 
 export interface PipelineInput extends ValidatedRequest {
@@ -644,9 +648,26 @@ export const runChatPipeline = async (input: PipelineInput): Promise<PipelineRes
   if (!llm.llmApiKey) {
     return failResponse(503, 'not_configured', lang);
   }
-  const llmApiUrl = llm.llmApiUrl || 'https://api.openai.com/v1/chat/completions';
-  const llmModel = llm.llmModel || 'gpt-4o-mini';
+
+  // Determine provider and apply provider-specific defaults
+  const provider: LlmProvider = llm.provider || 'openai';
+  const geminiEnabled = llm.geminiEnabled === true && provider === 'gemini';
+
+  const defaultApiUrl = provider === 'gemini'
+    ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+    : 'https://api.openai.com/v1/chat/completions';
+  const defaultModel = provider === 'gemini' ? 'gemini-3.5-flash-lite' : 'gpt-4o-mini';
+
+  const llmApiUrl = llm.llmApiUrl || defaultApiUrl;
+  const llmModel = llm.llmModel || defaultModel;
   const fetchImpl = input.fetchImpl || fetch;
+
+  // When Gemini is the configured provider but not explicitly enabled, refuse with a clear message.
+  if (provider === 'gemini' && !geminiEnabled) {
+    return withVersion(
+      okResponse(200, lang, requested, 'refusal', messages.notConfigured, { messages })
+    );
+  }
   const languageName =
     lang === 'en' ? 'English' : lang === 'ne' ? 'Nepali (Devanagari)' : lang === 'roman' ? 'Roman Nepali (Latin letters)' : 'Hindi (Devanagari)';
 
@@ -727,11 +748,9 @@ export const runChatPipeline = async (input: PipelineInput): Promise<PipelineRes
   if (sites.includes('/contact')) {
     actions.push({ label: messages.contactAction, href: '/contact', kind: 'internal-route' });
   }
-  const referenceLine = buildReferenceLine(messages, citations);
-  const finalReply = referenceLine ? `${reply}\n\n${referenceLine}` : reply;
 
   return withVersion(
-    okResponse(200, lang, requested, 'answer', finalReply, {
+    okResponse(200, lang, requested, 'answer', reply, {
       messages,
       sources: buildSources(passages),
       citations,

@@ -1,16 +1,23 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
+  BookOpen,
+  CalendarDays,
   Check,
   ChevronDown,
+  ChevronRight,
   Copy,
   ExternalLink,
+  HeartPulse,
+  Info,
   Languages,
+  Menu,
   MessageCircle,
   RotateCcw,
   Send,
   ShieldAlert,
   Trash2,
+  UserRound,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
@@ -58,6 +65,13 @@ const buildHistory = (items: ChatMessage[], omitLastUser?: string): ChatHistoryE
   return history;
 };
 
+interface QuickAction {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  action: () => void;
+}
+
 export const ChatWidget: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -67,6 +81,11 @@ export const ChatWidget: React.FC = () => {
   const [languagePref, setLanguagePref] = useState<LanguagePreference>('auto');
   const [autoLanguage, setAutoLanguage] = useState<UiLanguage>('en');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showInfoPopover, setShowInfoPopover] = useState(false);
+  const [showQuickActions, setShowQuickActions] = useState(true);
+  const [infoPopoverAnchor, setInfoPopoverAnchor] = useState<HTMLElement | null>(null);
+  const [sourcePopoverMessageId, setSourcePopoverMessageId] = useState<string | null>(null);
+  const [sourcePopoverAnchor, setSourcePopoverAnchor] = useState<HTMLElement | null>(null);
 
   const location = useLocation();
   const { user } = useAuth();
@@ -106,12 +125,14 @@ export const ChatWidget: React.FC = () => {
     setInput('');
     setInputError(null);
     setCopiedId(null);
+    setShowQuickActions(true);
     stickToBottomRef.current = true;
   }, [cancelPending]);
 
   const closePanel = useCallback(
     (restoreFocus = true) => {
       setIsOpen(false);
+      setShowInfoPopover(false);
       if (restoreFocus) {
         window.setTimeout(() => launcherRef.current?.focus(), 0);
       }
@@ -184,6 +205,17 @@ export const ChatWidget: React.FC = () => {
     []
   );
 
+  // Close info popover when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (showInfoPopover && infoPopoverAnchor && !infoPopoverAnchor.contains(event.target as Node)) {
+        setShowInfoPopover(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showInfoPopover, infoPopoverAnchor]);
+
   const handleScroll = () => {
     const el = messagesContainerRef.current;
     if (!el) return;
@@ -224,6 +256,11 @@ export const ChatWidget: React.FC = () => {
       setInput('');
     } else {
       setMessages((prev) => removeError(prev));
+    }
+
+    // Hide quick actions after first user message
+    if (showQuickActions) {
+      setShowQuickActions(false);
     }
 
     // Immediate local emergency guidance in all four languages. This does not
@@ -347,6 +384,62 @@ export const ChatWidget: React.FC = () => {
     }
   };
 
+  const handleInfoButtonClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setShowInfoPopover(!showInfoPopover);
+    setInfoPopoverAnchor(event.currentTarget);
+  };
+
+  const handleSourceButtonClick = (event: React.MouseEvent<HTMLButtonElement>, messageId: string) => {
+    event.stopPropagation();
+    if (sourcePopoverMessageId === messageId) {
+      setSourcePopoverMessageId(null);
+      setSourcePopoverAnchor(null);
+    } else {
+      setSourcePopoverMessageId(messageId);
+      setSourcePopoverAnchor(event.currentTarget);
+    }
+  };
+
+  const closeSourcePopover = () => {
+    setSourcePopoverMessageId(null);
+    setSourcePopoverAnchor(null);
+  };
+
+  const quickActions: QuickAction[] = [
+    {
+      id: 'health-question',
+      label: copy.quickActionHealth,
+      icon: <HeartPulse size={20} />,
+      action: () => {
+        inputRef.current?.focus();
+        setShowQuickActions(false);
+      },
+    },
+    {
+      id: 'about-dr-ali',
+      label: copy.quickActionAbout,
+      icon: <UserRound size={20} />,
+      action: () => void sendQuestion(copy.quickActionAboutQuestion),
+    },
+    {
+      id: 'appointment',
+      label: copy.quickActionAppointment,
+      icon: <CalendarDays size={20} />,
+      action: () => {
+        closePanel(false);
+        // Navigation handled by Link in the quick action card
+      },
+    },
+    {
+      id: 'articles',
+      label: copy.quickActionArticles,
+      icon: <BookOpen size={20} />,
+      action: () => {
+        closePanel(false);
+      },
+    },
+  ];
+
   const isUrgentMessage = (message: ChatMessage) =>
     message.resultType === 'urgent' || message.id.startsWith('assistant-urgent');
 
@@ -453,10 +546,19 @@ export const ChatWidget: React.FC = () => {
                 <h2 className="chat-panel-title">{copy.title}</h2>
                 <span className="chat-ai-badge">{copy.aiBadge}</span>
               </div>
-              <p className="chat-panel-subtitle">{copy.subtitle}</p>
             </div>
           </div>
           <div className="chat-panel-actions">
+            <button
+              type="button"
+              className="chat-icon-btn"
+              onClick={handleInfoButtonClick}
+              aria-label={copy.infoLabel}
+              aria-expanded={showInfoPopover}
+              title={copy.infoLabel}
+            >
+              <Info size={18} />
+            </button>
             <button
               type="button"
               className="chat-icon-btn"
@@ -478,40 +580,116 @@ export const ChatWidget: React.FC = () => {
           </div>
         </header>
 
-        <div className="chat-toolbar">
-          <label className="chat-language-wrap">
-            <Languages size={15} aria-hidden="true" />
-            <span className="sr-only">{copy.languageLabel}</span>
-            <select
-              className="chat-language-select"
-              value={languagePref}
-              onChange={(event) => handleLanguageChange(event.target.value as LanguagePreference)}
-              aria-label={copy.languageLabel}
-            >
-              {LANGUAGE_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option === 'auto' ? copy.autoLanguage : copy.languageNames[option]}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        {/* Info Popover */}
+        {showInfoPopover && (
+          <div className="chat-info-popover" role="dialog" aria-label={copy.infoLabel}>
+            <div className="chat-info-popover-arrow" />
+            <div className="chat-info-popover-content">
+              <p>
+                <strong>{copy.noticeAi}</strong> {copy.noticeScope} {copy.noticePersonal}{' '}
+                <Link to="/appointment" className="inline-link" onClick={() => { closePanel(false); setShowInfoPopover(false); }}>
+                  {copy.noticeAppointment}
+                </Link>{' '}
+                {copy.noticeOr}{' '}
+                <Link to="/contact" className="inline-link" onClick={() => { closePanel(false); setShowInfoPopover(false); }}>
+                  {copy.noticeContact}
+                </Link>
+                . {copy.noticeEmergency} <strong>{copy.emergencyNumber}</strong>{' '}
+                {copy.noticeEmergencyTail}
+              </p>
+              <p className="chat-info-popover-privacy">
+                {copy.noticePrivacy}
+              </p>
+            </div>
+          </div>
+        )}
 
-        <div className="chat-disclaimer" role="note">
-          <ShieldAlert size={16} aria-hidden="true" />
-          <p>
-            <strong>{copy.noticeAi}</strong> {copy.noticeScope} {copy.noticePersonal}{' '}
-            <Link to="/appointment" className="inline-link" onClick={() => closePanel(false)}>
-              {copy.noticeAppointment}
-            </Link>{' '}
-            {copy.noticeOr}{' '}
-            <Link to="/contact" className="inline-link" onClick={() => closePanel(false)}>
-              {copy.noticeContact}
-            </Link>
-            . {copy.noticeEmergency} <strong>{copy.emergencyNumber}</strong>{' '}
-            {copy.noticeEmergencyTail}
-          </p>
-        </div>
+        {/* Source Popover */}
+        {sourcePopoverMessageId && sourcePopoverAnchor && (() => {
+          const message = messages.find((m) => m.id === sourcePopoverMessageId);
+          if (!message) return null;
+          const citations = message.citations || [];
+          const sources = message.sources || [];
+          if (citations.length === 0 && sources.length === 0) return null;
+          return (
+            <div className="chat-source-popover" role="dialog" aria-label={copy.sourcesUsed}>
+              <div className="chat-source-popover-arrow" />
+              <div className="chat-source-popover-content">
+                {citations.length > 0 ? (
+                  citations.map((citation, index) => (
+                    <details key={`${message.id}-cite-${citation.id}-${index}`} className="chat-source-popover-citation">
+                      <summary className="chat-source-popover-summary">
+                        <span className="chat-source-popover-label">{citation.label}</span>
+                        <ChevronDown size={12} aria-hidden="true" />
+                      </summary>
+                      <div className="chat-source-popover-body">
+                        <p className="chat-source-popover-title">{citation.title}</p>
+                        {citation.type === 'pdf' ? (
+                          <>
+                            {typeof citation.page === 'number' && (
+                              <p className="chat-source-popover-meta">
+                                {copy.physicalPage}: {citation.page}
+                              </p>
+                            )}
+                            {citation.printedPage && (
+                              <p className="chat-source-popover-meta">
+                                {copy.printedPage}: {citation.printedPage}
+                              </p>
+                            )}
+                          </>
+                        ) : null}
+                        {citation.section && (
+                          <p className="chat-source-popover-meta">
+                            {copy.section}: {citation.section}
+                          </p>
+                        )}
+                        {citation.excerpt && (
+                          <blockquote className="chat-source-popover-excerpt">{citation.excerpt}</blockquote>
+                        )}
+                        {citation.type === 'pdf' ? (
+                          citation.linkAvailable && citation.url ? (
+                            <a
+                              className="chat-source-popover-link"
+                              href={citation.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {copy.openDocument}
+                              <ExternalLink size={12} aria-hidden="true" />
+                            </a>
+                          ) : null
+                        ) : citation.linkAvailable && citation.route ? (
+                          <Link
+                            className="chat-source-popover-link"
+                            to={citation.route}
+                            onClick={() => { closePanel(false); closeSourcePopover(); }}
+                          >
+                            {copy.openPage}
+                          </Link>
+                        ) : null}
+                      </div>
+                    </details>
+                  ))
+                ) : (
+                  sources.map((source, index) => (
+                    <div key={`${message.id}-src-${index}`} className="chat-source-popover-chip">
+                      {source.type === 'pdf' && source.page
+                        ? `MoHP Nepal · 2078 · PDF p. ${source.page}`
+                        : source.label.replace(/^Website:\s*/, '')}
+                    </div>
+                  ))
+                )}
+                <button
+                  type="button"
+                  className="chat-source-popover-close"
+                  onClick={closeSourcePopover}
+                  aria-label={copy.closeSources}
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )})()}
 
         <div
           className="chat-messages"
@@ -522,10 +700,39 @@ export const ChatWidget: React.FC = () => {
           aria-label={copy.conversationLabel}
         >
           {messages.length === 0 && (
-            <div className="chat-message chat-message-assistant">
-              <span className="sr-only">{copy.assistant}:</span>
-              <div className="chat-bubble">{copy.welcome}</div>
-            </div>
+            <>
+              <div className="chat-welcome">
+                <div className="chat-welcome-avatar" aria-hidden="true">
+                  <MessageCircle size={28} />
+                </div>
+                <div className="chat-welcome-text">
+                  <p>{copy.welcome}</p>
+                  <p className="chat-welcome-subtext">{copy.welcomeSubtext}</p>
+                </div>
+              </div>
+
+              {showQuickActions && (
+                <div className="chat-quick-actions" aria-label={copy.quickActionsLabel}>
+                  {quickActions.map((action) => (
+                    <button
+                      key={action.id}
+                      type="button"
+                      className="chat-quick-action"
+                      onClick={() => {
+                        action.action();
+                        if (action.id !== 'health-question') {
+                          setShowQuickActions(false);
+                        }
+                      }}
+                    >
+                      <span className="chat-quick-action-icon">{action.icon}</span>
+                      <span className="chat-quick-action-label">{action.label}</span>
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
           )}
 
           {messages.map((message) => (
@@ -565,8 +772,20 @@ export const ChatWidget: React.FC = () => {
                     ) : (
                       <Copy size={13} aria-hidden="true" />
                     )}
-                    <span>{copiedId === message.id ? copy.copied : copy.copyAnswer}</span>
+                    <span className="chat-control-tooltip">{copiedId === message.id ? copy.copied : copy.copyAnswer}</span>
                   </button>
+                  {(message.citations && message.citations.length > 0) || (message.sources && message.sources.length > 0) ? (
+                    <button
+                      type="button"
+                      className="chat-source-btn"
+                      onClick={(event) => handleSourceButtonClick(event, message.id)}
+                      aria-label={sourcePopoverMessageId === message.id ? copy.closeSources : copy.viewSources}
+                      aria-expanded={sourcePopoverMessageId === message.id}
+                    >
+                      <BookOpen size={14} aria-hidden="true" />
+                      <span className="chat-control-tooltip">{sourcePopoverMessageId === message.id ? copy.closeSources : copy.viewSources}</span>
+                    </button>
+                  ) : null}
                 </div>
               )}
 
@@ -579,11 +798,9 @@ export const ChatWidget: React.FC = () => {
                   aria-label={copy.errorRetryLabel}
                 >
                   <RotateCcw size={13} aria-hidden="true" />
-                  <span>{copy.retry}</span>
+                  <span className="chat-control-tooltip">{copy.retry}</span>
                 </button>
               )}
-
-              {!message.isError && !isUrgentMessage(message) && renderSources(message)}
 
               {!message.isError &&
                 message.actions &&
@@ -604,21 +821,6 @@ export const ChatWidget: React.FC = () => {
                 )}
             </div>
           ))}
-
-          {messages.length === 0 && !isSending && (
-            <div className="chat-suggestions" aria-label={copy.suggestionsLabel}>
-              {copy.suggestions.map((question) => (
-                <button
-                  key={question}
-                  type="button"
-                  className="chat-suggestion"
-                  onClick={() => void sendQuestion(question)}
-                >
-                  {question}
-                </button>
-              ))}
-            </div>
-          )}
 
           {isSending && (
             <div className="chat-message chat-message-assistant" role="status">

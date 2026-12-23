@@ -32,7 +32,16 @@ export interface ChatUiCopy {
   noticeEmergency: string;
   emergencyNumber: string;
   noticeEmergencyTail: string;
+  noticePrivacy: string;
+  infoLabel: string;
   welcome: string;
+  welcomeSubtext: string;
+  quickActionsLabel: string;
+  quickActionHealth: string;
+  quickActionAbout: string;
+  quickActionAppointment: string;
+  quickActionArticles: string;
+  quickActionAboutQuestion: string;
   suggestions: [string, string, string];
   suggestionsLabel: string;
   pending: string;
@@ -49,8 +58,8 @@ export interface ChatUiCopy {
   copied: string;
   retry: string;
   sourcesUsed: string;
-  sourceDetailsShow: string;
-  sourceDetailsHide: string;
+  viewSources: string;
+  closeSources: string;
   physicalPage: string;
   printedPage: string;
   section: string;
@@ -86,8 +95,16 @@ const en: ChatUiCopy = {
   noticeEmergency: 'In an emergency, call',
   emergencyNumber: '102',
   noticeEmergencyTail: 'in Nepal or go to the nearest emergency department.',
-  welcome:
-    "Hello. I'm an AI assistant. I can answer general questions using Dr. Ali Haidar Rain's website and the Nepal MoHP 2078 emergency care protocol PDF. How can I help?",
+  noticePrivacy: 'Your privacy matters. No personal health data is stored or shared. See our Privacy Notice for details.',
+  infoLabel: 'Information',
+  welcome: 'Hello! 👋',
+  welcomeSubtext: 'How can I help you today?',
+  quickActionsLabel: 'Quick actions',
+  quickActionHealth: 'Ask a health question',
+  quickActionAbout: 'About Dr. Ali',
+  quickActionAppointment: 'Request an appointment',
+  quickActionArticles: 'Explore health articles',
+  quickActionAboutQuestion: 'Tell me about Dr. Ali Haidar Rain',
   suggestions: [
     'Tell me about Dr. Ali Haidar Rain',
     'How do I submit an appointment enquiry?',
@@ -96,7 +113,7 @@ const en: ChatUiCopy = {
   suggestionsLabel: 'Suggested questions',
   pending: 'Checking the approved sources...',
   inputLabel: 'Ask a question about the website or the MoHP 2078 protocol',
-  placeholder: 'Ask about the website or the 2078 protocol...',
+  placeholder: 'Ask me anything...',
   sendLabel: 'Send question',
   inputHint: 'Enter sends, Shift+Enter adds a new line',
   conversationLabel: 'Chat conversation',
@@ -109,8 +126,8 @@ const en: ChatUiCopy = {
   copied: 'Copied',
   retry: 'Retry',
   sourcesUsed: 'Sources used',
-  sourceDetailsShow: 'Show source details',
-  sourceDetailsHide: 'Hide source details',
+  viewSources: 'View sources',
+  closeSources: 'Close sources',
   physicalPage: 'Physical PDF page',
   printedPage: 'Printed page',
   section: 'Section',
@@ -159,8 +176,16 @@ const ne: ChatUiCopy = {
   noticeEmergency: 'आपतकालमा फोन गर्नुहोस्',
   emergencyNumber: '१०२',
   noticeEmergencyTail: '(नेपाल) वा नजिकको इमर्जेन्सी विभागमा जानुहोस्।',
-  welcome:
-    'नमस्ते। म एक AI सहायक हुँ। म डा. अली हैदर राइनको वेबसाइट र नेपाल स्वास्थ्य मन्त्रालयको २०७८ आपतकालीन सेवा प्रोटोकल PDF प्रयोग गरेर सामान्य प्रश्नको उत्तर दिन सक्छु। म कसरी सहयोग गरूँ?',
+  noticePrivacy: 'तपाईंको गोपनीयता महत्त्वपूर्ण छ। कुनै व्यक्तिगत स्वास्थ्य डेटा संग्रह वा साझा गरिएको छैन। विवरणका लागि हाम्रो गोपनीयता सूचना हेर्नुहोस्।',
+  infoLabel: 'सूचना',
+  welcome: 'नमस्ते! 👋',
+  welcomeSubtext: 'आज म तपाईंलाई कसरी सहयोग गर्न सक्छु?',
+  quickActionsLabel: 'त्वरित कार्यहरू',
+  quickActionHealth: 'स्वास्थ्य प्रश्न सोध्नुहोस्',
+  quickActionAbout: 'डा. अलीबारे',
+  quickActionAppointment: 'अपोइन्टमेन्ट अनुरोध',
+  quickActionArticles: 'स्वास्थ्य लेखहरू',
+  quickActionAboutQuestion: 'डा. अली हैदर राइनबारे बताउनुहोस्',
   suggestions: [
     'डा. अली हैदर राइनबारे बताउनुहोस्',
     'अपोइन्टमेन्ट अनुरोध कसरी पठाउने?',
@@ -169,7 +194,7 @@ const ne: ChatUiCopy = {
   suggestionsLabel: 'सुझाइएका प्रश्नहरू',
   pending: 'स्वीकृत स्रोतहरू जाँच गर्दै...',
   inputLabel: 'वेबसाइट वा स्वास्थ्य मन्त्रालयको २०७८ प्रोटोकलबारे प्रश्न सोध्नुहोस्',
-  placeholder: 'वेबसाइट वा २०७८ प्रोटोकलबारे सोध्नुहोस्...',
+  placeholder: 'मलाई केही सोध्नुहोस्...',
   sendLabel: 'प्रश्न पठाउनुहोस्',
   inputHint: 'Enter ले पठाउँछ, Shift+Enter ले नयाँ लाइन थप्छ',
   conversationLabel: 'च्याट कुराकानी',
@@ -182,8 +207,8 @@ const ne: ChatUiCopy = {
   copied: 'प्रतिलिपि भयो',
   retry: 'फेरि प्रयास गर्नुहोस्',
   sourcesUsed: 'प्रयोग गरिएका स्रोतहरू',
-  sourceDetailsShow: 'स्रोत विवरण देखाउनुहोस्',
-  sourceDetailsHide: 'स्रोत विवरण लुकाउनुहोस्',
+  viewSources: 'स्रोतहरू देखाउनुहोस्',
+  closeSources: 'स्रोतहरू लुकाउनुहोस्',
   physicalPage: 'PDF भौतिक पृष्ठ',
   printedPage: 'छापिएको पृष्ठ',
   section: 'खण्ड',
@@ -232,8 +257,16 @@ const roman: ChatUiCopy = {
   noticeEmergency: 'Aapatkaal ma phone garnuhos',
   emergencyNumber: '102',
   noticeEmergencyTail: '(Nepal) wa najik ko emergency department ma jaanuhos.',
-  welcome:
-    'Namaste. Ma ek AI sahayak hu. Ma Dr. Ali Haidar Rain ko website ra Nepal Swasthya Mantralaya ko 2078 Aapatkaalin Sewa Protocol PDF prayog garera samanya prashna ko uttar din sakchhu. Ma kasari sahayog garu?',
+  noticePrivacy: 'Tapai ko gopaniyatwa mahatwapurna chha. Kunai vyaktigat swasthya data sangraha wa sajha garieko chaina. Vivaran ka lagi hamro gopaniyatwa suchana hernuhos.',
+  infoLabel: 'Suchana',
+  welcome: 'Namaste! 👋',
+  welcomeSubtext: 'Aaja ma tapailai kasari sahayog garna sakchhu?',
+  quickActionsLabel: 'Chhito karyaharu',
+  quickActionHealth: 'Swasthya prashna sodhnuhos',
+  quickActionAbout: 'Dr. Ali bare',
+  quickActionAppointment: 'Appointment anurodh',
+  quickActionArticles: 'Swasthya lekhaharu',
+  quickActionAboutQuestion: 'Dr. Ali Haidar Rain bare bataunuhos',
   suggestions: [
     'Dr. Ali Haidar Rain bare bataunuhos',
     'Appointment enquiry kasari pathaune?',
@@ -242,7 +275,7 @@ const roman: ChatUiCopy = {
   suggestionsLabel: 'Sujhaieka prashna haru',
   pending: 'Swikrit srot haru janch gardai...',
   inputLabel: 'Website wa MoHP 2078 protocol bare prashna sodhnuhos',
-  placeholder: 'Website wa 2078 protocol bare sodhnuhos...',
+  placeholder: 'Malai kehi sodhnuhos...',
   sendLabel: 'Prashna pathaunuhos',
   inputHint: 'Enter le pathauchha, Shift+Enter le naya line thapchha',
   conversationLabel: 'Chat guff',
@@ -255,8 +288,8 @@ const roman: ChatUiCopy = {
   copied: 'Copy bhayo',
   retry: 'Feri prayas garnuhos',
   sourcesUsed: 'Prayog garieka srot haru',
-  sourceDetailsShow: 'Srot bibaran dekhaunuhos',
-  sourceDetailsHide: 'Srot bibaran lukaunuhos',
+  viewSources: 'Srot haru dekhaunuhos',
+  closeSources: 'Srot haru lukaunuhos',
   physicalPage: 'PDF physical page',
   printedPage: 'Chhapiyeko page',
   section: 'Section',
@@ -305,8 +338,16 @@ const hi: ChatUiCopy = {
   noticeEmergency: 'आपातकाल में कॉल करें',
   emergencyNumber: '102',
   noticeEmergencyTail: '(नेपाल) या निकटतम आपातकालीन विभाग जाएँ।',
-  welcome:
-    'नमस्ते। मैं एक AI सहायक हूँ। मैं डॉ. अली हैदर राइन की वेबसाइट और नेपाल स्वास्थ्य मंत्रालय के 2078 आपातकालीन सेवा प्रोटोकॉल PDF का उपयोग करके सामान्य प्रश्नों के उत्तर दे सकता हूँ। मैं कैसे मदद करूँ?',
+  noticePrivacy: 'आपकी गोपनीयता महत्वपूर्ण है। कोई व्यक्तिगत स्वास्थ्य डेटा संग्रहीत या साझा नहीं किया जाता। विवरण के लिए हमारी गोपनीयता सूचना देखें।',
+  infoLabel: 'जानकारी',
+  welcome: 'नमस्ते! 👋',
+  welcomeSubtext: 'आज मैं आपकी कैसे मदद कर सकता हूँ?',
+  quickActionsLabel: 'त्वरित कार्य',
+  quickActionHealth: 'स्वास्थ्य प्रश्न पूछें',
+  quickActionAbout: 'डॉ. अली के बारे में',
+  quickActionAppointment: 'अपॉइंटमेंट अनुरोध',
+  quickActionArticles: 'स्वास्थ्य लेख',
+  quickActionAboutQuestion: 'डॉ. अली हैदर राइन के बारे में बताइए',
   suggestions: [
     'डॉ. अली हैदर राइन के बारे में बताइए',
     'अपॉइंटमेंट अनुरोध कैसे भेजें?',
@@ -315,7 +356,7 @@ const hi: ChatUiCopy = {
   suggestionsLabel: 'सुझाए गए प्रश्न',
   pending: 'स्वीकृत स्रोतों की जाँच हो रही है...',
   inputLabel: 'वेबसाइट या स्वास्थ्य मंत्रालय के 2078 प्रोटोकॉल के बारे में प्रश्न पूछें',
-  placeholder: 'वेबसाइट या 2078 प्रोटोकॉल के बारे में पूछें...',
+  placeholder: 'मुझसे कुछ पूछें...',
   sendLabel: 'प्रश्न भेजें',
   inputHint: 'Enter भेजता है, Shift+Enter नई पंक्ति जोड़ता है',
   conversationLabel: 'चैट बातचीत',
@@ -328,8 +369,8 @@ const hi: ChatUiCopy = {
   copied: 'कॉपी हुआ',
   retry: 'फिर प्रयास करें',
   sourcesUsed: 'उपयोग किए गए स्रोत',
-  sourceDetailsShow: 'स्रोत विवरण दिखाएँ',
-  sourceDetailsHide: 'स्रोत विवरण छिपाएँ',
+  viewSources: 'स्रोत देखें',
+  closeSources: 'स्रोत छिपाएँ',
   physicalPage: 'PDF भौतिक पृष्ठ',
   printedPage: 'मुद्रित पृष्ठ',
   section: 'अनुभाग',

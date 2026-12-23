@@ -5,10 +5,13 @@
 // Required secret:
 //   LLM_API_KEY   - API key for an OpenAI-compatible chat completions endpoint
 // Optional secrets:
-//   LLM_MODEL     - model name (default: gpt-4o-mini)
-//   LLM_API_URL   - full chat-completions URL
+//   LLM_PROVIDER  - 'openai' | 'gemini' (default: 'openai')
+//   LLM_MODEL     - model name (default: 'gpt-4o-mini' for OpenAI, 'gemini-3.5-flash-lite' for Gemini)
+//   LLM_API_URL   - full chat-completions URL (default varies by provider)
+//   GEMINI_ENABLED - 'true' to enable Gemini provider (default: 'false')
 //   CHAT_ALLOWED_ORIGINS - comma-separated browser origins allowed to call
 //                          this public function (recommended in production)
+//                          Example: http://localhost:3000,https://your-domain.com
 
 import { runChatPipeline, validateChatRequest } from './pipeline.ts';
 
@@ -169,6 +172,8 @@ Deno.serve(async (req: Request) => {
         llmApiKey: Deno.env.get('LLM_API_KEY'),
         llmApiUrl: Deno.env.get('LLM_API_URL'),
         llmModel: Deno.env.get('LLM_MODEL'),
+        provider: (Deno.env.get('LLM_PROVIDER') as 'openai' | 'gemini') || 'openai',
+        geminiEnabled: Deno.env.get('GEMINI_ENABLED') === 'true',
       },
     });
     return json(result.body, result.status, origin);
