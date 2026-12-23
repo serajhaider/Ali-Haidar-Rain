@@ -37,6 +37,7 @@ import {
   type UiLanguage,
 } from './chatSafety';
 import { getChatCopy } from './chatTranslations';
+import { AssistantMascot } from './AssistantMascot';
 
 interface ChatMessage {
   id: string;
@@ -86,6 +87,9 @@ export const ChatWidget: React.FC = () => {
   const [infoPopoverAnchor, setInfoPopoverAnchor] = useState<HTMLElement | null>(null);
   const [sourcePopoverMessageId, setSourcePopoverMessageId] = useState<string | null>(null);
   const [sourcePopoverAnchor, setSourcePopoverAnchor] = useState<HTMLElement | null>(null);
+  const [showGreeting, setShowGreeting] = useState(false);
+  const [greetingDismissed, setGreetingDismissed] = useState(false);
+  const reducedMotionRef = useRef(false);
 
   const location = useLocation();
   const { user } = useAuth();
@@ -156,6 +160,27 @@ export const ChatWidget: React.FC = () => {
     clearConversation();
     setIsOpen(false);
   }, [user?.id, clearConversation]);
+
+  // Initialize reduced motion preference and greeting
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reducedMotionRef.current = mediaQuery.matches;
+    const handleChange = (e: MediaQueryListEvent) => {
+      reducedMotionRef.current = e.matches;
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  // Show greeting on first visit (once per tab session)
+  useEffect(() => {
+    if (isOpen) return;
+    const hasSeenGreeting = sessionStorage.getItem('assistant-greeting-seen');
+    if (!hasSeenGreeting && !greetingDismissed) {
+      sessionStorage.setItem('assistant-greeting-seen', 'true');
+      setShowGreeting(true);
+    }
+  }, [greetingDismissed]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -703,7 +728,7 @@ export const ChatWidget: React.FC = () => {
             <>
               <div className="chat-welcome">
                 <div className="chat-welcome-avatar" aria-hidden="true">
-                  <MessageCircle size={28} />
+                  <AssistantMascot size={56} reducedMotion={reducedMotionRef.current} />
                 </div>
                 <div className="chat-welcome-text">
                   <p>{copy.welcome}</p>
@@ -874,24 +899,19 @@ export const ChatWidget: React.FC = () => {
         </form>
       </section>
 
-      <button
+      <AssistantMascot
         ref={launcherRef}
-        type="button"
-        className="chat-launcher"
+        size={68}
         onClick={() => {
           if (isOpen) closePanel();
           else setIsOpen(true);
         }}
-        aria-expanded={isOpen}
-        aria-controls="site-chat-panel"
         aria-label={isOpen ? copy.launcherClose : copy.launcherOpen}
-        title={copy.launcherTitle}
-      >
-        {isOpen ? <X size={22} /> : <MessageCircle size={22} />}
-        <span className="chat-launcher-label">
-          {isOpen ? copy.closeChat : copy.launcherOpen}
-        </span>
-      </button>
+        showGreeting={showGreeting && !isOpen}
+        greetingText={copy.greeting}
+        onGreetingDismiss={() => setShowGreeting(false)}
+        reducedMotion={reducedMotionRef.current}
+      />
     </div>
   );
 };

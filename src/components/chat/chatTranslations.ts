@@ -69,6 +69,7 @@ export interface ChatUiCopy {
   documentLinkUnavailable: string;
   noSourceLink: string;
   errorRetryLabel: string;
+  greeting: string;
   errors: Record<ChatErrorCode, string>;
 }
 
@@ -137,6 +138,7 @@ const en: ChatUiCopy = {
   documentLinkUnavailable: 'Verified public PDF link is not configured yet.',
   noSourceLink: 'No verified public link is available for this source.',
   errorRetryLabel: 'Try the same question again',
+  greeting: 'Hi there! 👋',
   errors: {
     not_configured:
       'The assistant is not configured yet. Please use the Contact or Appointment page. In an emergency, call 102 in Nepal or go to the nearest emergency department.',
@@ -218,6 +220,7 @@ const ne: ChatUiCopy = {
   documentLinkUnavailable: 'प्रमाणित सार्वजनिक PDF लिङ्क अझै सेटअप गरिएको छैन।',
   noSourceLink: 'यो स्रोतको लागि प्रमाणित सार्वजनिक लिङ्क उपलब्ध छैन।',
   errorRetryLabel: 'उही प्रश्न फेरि पठाउनुहोस्',
+  greeting: 'नमस्ते! 👋',
   errors: {
     not_configured:
       'सहायक अझै सेटअप गरिएको छैन। कृपया Contact वा Appointment पृष्ठ प्रयोग गर्नुहोस्। आपतकालमा नेपालमा १०२ मा फोन गर्नुहोस् वा नजिकको इमर्जेन्सी विभागमा जानुहोस्।',
@@ -299,6 +302,7 @@ const roman: ChatUiCopy = {
   documentLinkUnavailable: 'Pramanit public PDF link ajhai setup garieko chhaina.',
   noSourceLink: 'Yo srot ko lagi pramanit public link upalabdha chhaina.',
   errorRetryLabel: 'Uhi prashna feri pathaunuhos',
+  greeting: 'Namaste! 👋',
   errors: {
     not_configured:
       'Sahayak ajhai setup garieko chhaina. Kripaya Contact wa Appointment page prayog garnuhos. Aapatkaal ma Nepal ma 102 ma phone garnuhos wa najik ko emergency department ma jaanuhos.',
@@ -380,6 +384,7 @@ const hi: ChatUiCopy = {
   documentLinkUnavailable: 'सत्यापित सार्वजनिक PDF लिंक अभी कॉन्फ़िगर नहीं है।',
   noSourceLink: 'इस स्रोत के लिए सत्यापित सार्वजनिक लिंक उपलब्ध नहीं है।',
   errorRetryLabel: 'वही प्रश्न फिर भेजें',
+  greeting: 'नमस्ते! 👋',
   errors: {
     not_configured:
       'सहायक अभी कॉन्फ़िगर नहीं है। कृपया Contact या Appointment पृष्ठ का उपयोग करें। आपातकाल में नेपाल में 102 पर कॉल करें या निकटतम आपातकालीन विभाग जाएँ।',
