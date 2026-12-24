@@ -22,6 +22,7 @@ export const AssistantMascot = forwardRef<HTMLButtonElement, AssistantMascotProp
     onGreetingDismiss,
     reducedMotion = false,
   }, forwardedRef) => {
+  const isInteractive = typeof onClick === 'function';
   const [greetingVisible, setGreetingVisible] = useState(showGreeting);
   const [waveAnimation, setWaveAnimation] = useState(false);
   const [floatAnimation, setFloatAnimation] = useState(false);
@@ -100,17 +101,8 @@ export const AssistantMascot = forwardRef<HTMLButtonElement, AssistantMascotProp
     }
   };
 
-  return (
-    <button
-      ref={forwardedRef}
-      className={`assistant-mascot-wrapper ${className}`}
-      style={{ width: size, height: size } as React.CSSProperties}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      aria-label={ariaLabel}
-      aria-expanded={showGreeting}
-      type="button"
-    >
+  const renderContent = () => (
+    <>
       {/* Greeting Bubble */}
       {greetingVisible && (
         <div
@@ -134,7 +126,7 @@ export const AssistantMascot = forwardRef<HTMLButtonElement, AssistantMascotProp
         role="img"
         aria-labelledby="aaTitle"
         aria-hidden={true}
-        style={{ width: size, height: size, display: 'block' }}
+        style={{ width: size, height: size, display: 'block', pointerEvents: 'none' }}
       >
         <title id="aaTitle">Dr. Ali's assistant with two blinking cyan eyes</title>
         <style>{`
@@ -226,7 +218,33 @@ export const AssistantMascot = forwardRef<HTMLButtonElement, AssistantMascotProp
           </g>
         </g>
       </svg>
-    </button>
+    </>
+  );
+
+  return (
+    <>
+      {isInteractive ? (
+        <button
+          ref={forwardedRef}
+          className={`assistant-mascot-wrapper ${className}`}
+          onClick={handleClick}
+          onKeyDown={handleKeyDown}
+          aria-label={ariaLabel}
+          aria-expanded={showGreeting}
+          type="button"
+        >
+          {renderContent()}
+        </button>
+      ) : (
+        <div
+          ref={forwardedRef as React.RefObject<HTMLDivElement>}
+          className={`assistant-mascot-wrapper ${className}`}
+          aria-hidden="true"
+        >
+          {renderContent()}
+        </div>
+      )}
+    </>
   );
 });
 

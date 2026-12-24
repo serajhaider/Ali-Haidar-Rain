@@ -6632,15 +6632,35 @@ a.contact-value:hover {
 }
 
 .chat-welcome-avatar {
-  width: 56px;
-  height: 56px;
-  display: inline-flex;
+  position: relative;
+  inset: auto;
+  display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
-  background-color: var(--primary-50);
-  border: 1px solid var(--primary-100);
-  color: var(--primary-700);
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 12px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.chat-welcome-robot {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
 }
 
 .chat-welcome-text {
@@ -6824,8 +6844,9 @@ a.contact-value:hover {
   }
 
   .chat-welcome-avatar {
-    width: 48px;
-    height: 48px;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 10px;
   }
 
   .chat-welcome-text p {
@@ -6846,9 +6867,10 @@ a.contact-value:hover {
   .chat-info-popover-arrow {
     right: calc(1.5rem + env(safe-area-inset-right));
   }
-}
+
 
 @media (max-width: 360px) {
+  }
   .chat-quick-action {
     padding: 0.7rem 0.85rem;
     font-size: 0.78rem;
@@ -7140,11 +7162,60 @@ a.contact-value:hover {
    Assistant Mascot & Greeting
    ============================================================================== */
 .assistant-mascot-wrapper {
-  position: relative;
-  display: inline-flex;
-  align-items: flex-end;
-  justify-content: center;
-  z-index: 1;
+  --ali-size: 68px;
+  --ali-gap: 20px;
+  position: fixed;
+  right: calc(var(--ali-gap) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--ali-gap) + env(safe-area-inset-bottom, 0px));
+  z-index: 70;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: var(--ali-size);
+  height: var(--ali-size);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  overflow: visible;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font: inherit;
+  line-height: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+  filter: none;
+}
+
+.assistant-mascot-wrapper:hover,
+.assistant-mascot-wrapper:active,
+.assistant-mascot-wrapper:focus {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.assistant-mascot-wrapper:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.assistant-mascot-wrapper:focus-visible {
+  outline: 3px solid #2254c8;
+  outline-offset: 3px;
+}
+
+.assistant-mascot-wrapper::before,
+.assistant-mascot-wrapper::after {
+  content: none;
 }
 
 .assistant-mascot-svg {
@@ -7257,8 +7328,8 @@ a.contact-value:hover {
 
 @media (max-width: 540px) {
   .assistant-mascot-wrapper {
-    width: 56px !important;
-    height: 56px !important;
+    --ali-size: 56px;
+    --ali-gap: 14px;
   }
 
   .assistant-greeting-text {

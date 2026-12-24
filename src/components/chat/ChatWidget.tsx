@@ -728,7 +728,12 @@ export const ChatWidget: React.FC = () => {
             <>
               <div className="chat-welcome">
                 <div className="chat-welcome-avatar" aria-hidden="true">
-                  <AssistantMascot size={56} reducedMotion={reducedMotionRef.current} />
+                  <img
+                    src={`${import.meta.env.BASE_URL}images/chatbot/Ali-Assistant.svg`}
+                    alt=""
+                    className="chat-welcome-robot"
+                    draggable={false}
+                  />
                 </div>
                 <div className="chat-welcome-text">
                   <p>{copy.welcome}</p>
@@ -899,19 +904,21 @@ export const ChatWidget: React.FC = () => {
         </form>
       </section>
 
-      <AssistantMascot
-        ref={launcherRef}
-        size={68}
-        onClick={() => {
-          if (isOpen) closePanel();
-          else setIsOpen(true);
-        }}
-        aria-label={isOpen ? copy.launcherClose : copy.launcherOpen}
-        showGreeting={showGreeting && !isOpen}
-        greetingText={copy.greeting}
-        onGreetingDismiss={() => setShowGreeting(false)}
-        reducedMotion={reducedMotionRef.current}
-      />
+      {!isOpen && (
+        <AssistantMascot
+          ref={launcherRef}
+          size={68}
+          onClick={() => {
+            setIsOpen(true);
+            setShowGreeting(false);
+          }}
+          aria-label={copy.launcherOpen}
+          showGreeting={showGreeting}
+          greetingText={copy.greeting}
+          onGreetingDismiss={() => setShowGreeting(false)}
+          reducedMotion={reducedMotionRef.current}
+        />
+      )}
     </div>
   );
 };
